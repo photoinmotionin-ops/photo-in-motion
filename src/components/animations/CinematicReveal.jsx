@@ -16,7 +16,7 @@ import './CinematicReveal.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const defaultGalleryMoments = [
+const galleryMoments = [
   {
     id: 1,
     tag: "ROYAL WEDDING",
@@ -79,30 +79,7 @@ const defaultGalleryMoments = [
   }
 ];
 
-export default function CinematicReveal({ orbitMoments, moments }) {
-  // Use passed props from Admin / Home state with fallback to defaults
-  const rawMoments = (orbitMoments && orbitMoments.length > 0) 
-    ? orbitMoments 
-    : ((moments && moments.length > 0) ? moments : defaultGalleryMoments);
-
-  // Normalize each moment so url, thumb, img, and image are cleanly populated
-  const galleryMoments = rawMoments.map((item, idx) => {
-    const fallback = defaultGalleryMoments[idx % defaultGalleryMoments.length];
-    const imageSource = item.url || item.img || item.image || item.thumb || fallback.url;
-    const thumbSource = item.thumb || item.url || item.img || item.image || fallback.thumb;
-
-    return {
-      id: item.id || fallback.id || idx + 1,
-      tag: item.tag || fallback.tag || "MOMENT",
-      title: item.title || fallback.title || `Moment ${idx + 1}`,
-      focal: item.focal || fallback.focal || "85mm • f/1.4 • ISO 100",
-      desc: item.desc || fallback.desc || "",
-      angle: typeof item.angle === 'number' ? item.angle : idx * (360 / rawMoments.length),
-      url: imageSource,
-      thumb: thumbSource
-    };
-  });
-
+export default function CinematicReveal() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isShutterActive, setIsShutterActive] = useState(false);
   const [isOrbitPaused, setIsOrbitPaused] = useState(false);
@@ -112,22 +89,18 @@ export default function CinematicReveal({ orbitMoments, moments }) {
   const centerPortalRef = useRef(null);
   const detailsRef = useRef(null);
 
-  // Ensure activeIndex is always within valid bounds
-  const safeIndex = activeIndex < galleryMoments.length ? activeIndex : 0;
-  const activeMoment = galleryMoments[safeIndex] || galleryMoments[0];
-
   // Auto-cycle through the moments every 5 seconds
   useEffect(() => {
-    if (isOrbitPaused || galleryMoments.length <= 1) return;
+    if (isOrbitPaused) return;
     const interval = setInterval(() => {
-      triggerFrameChange((safeIndex + 1) % galleryMoments.length);
+      triggerFrameChange((activeIndex + 1) % galleryMoments.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, [safeIndex, isOrbitPaused, galleryMoments.length]);
+  }, [activeIndex, isOrbitPaused]);
 
   // Aperture shutter snap transition
   const triggerFrameChange = (nextIndex) => {
-    if (nextIndex === safeIndex) return;
+    if (nextIndex === activeIndex) return;
     setIsShutterActive(true);
     setTimeout(() => {
       setActiveIndex(nextIndex);
@@ -167,7 +140,9 @@ export default function CinematicReveal({ orbitMoments, moments }) {
     }, containerRef);
 
     return () => ctx.revert();
-  }, [galleryMoments]);
+  }, []);
+
+  const activeMoment = galleryMoments[activeIndex];
 
   return (
     <section className="cinematic-reveal-container" ref={containerRef}>
@@ -210,13 +185,12 @@ export default function CinematicReveal({ orbitMoments, moments }) {
         {/* CONTINUOUSLY ROTATING SURROUNDING SATELLITE CAROUSEL */}
         <div className={`orbiting-constellation-plane ${isOrbitPaused ? 'orbit-paused' : ''}`}>
           {galleryMoments.map((moment, index) => {
-            const isActive = index === safeIndex;
+            const isActive = index === activeIndex;
             const angleDeg = index * (360 / galleryMoments.length);
-            const imageDisplay = moment.thumb || moment.url;
 
             return (
               <div
-                key={moment.id || index}
+                key={moment.id}
                 className={`surrounding-satellite-node ${isActive ? 'satellite-active' : ''}`}
                 style={{
                   transform: `rotate(${angleDeg}deg) translateY(-210px)`
@@ -229,12 +203,7 @@ export default function CinematicReveal({ orbitMoments, moments }) {
                 {/* Counter-rotate inside each satellite so image remains upright */}
                 <div className={`satellite-inner-upright ${isOrbitPaused ? 'orbit-paused' : ''}`}>
                   <div className="satellite-img-card">
-                    <img 
-                      src={imageDisplay} 
-                      alt={moment.title || `Moment ${index + 1}`} 
-                      className="satellite-img" 
-                      loading="lazy"
-                    />
+                    <img src={moment.thumb} alt={moment.title} className="satellite-img" />
                     
                     {/* Active Halo Beacon */}
                     {isActive && (
@@ -246,7 +215,7 @@ export default function CinematicReveal({ orbitMoments, moments }) {
 
                     {/* Quick Tag Label */}
                     <div className="satellite-mini-tag">
-                      <span>{(moment.tag || 'MOMENT').split(" ")[0]}</span>
+                      <span>{moment.tag.split(" ")[0]}</span>
                     </div>
                   </div>
 
@@ -262,7 +231,7 @@ export default function CinematicReveal({ orbitMoments, moments }) {
         <div 
           className="center-master-lens" 
           ref={centerPortalRef}
-          onClick={() => triggerFrameChange((safeIndex + 1) % galleryMoments.length)}
+          onClick={() => triggerFrameChange((activeIndex + 1) % galleryMoments.length)}
           title="Click to advance frame"
         >
           {/* Dial with rotating technical camera calibrations */}
@@ -291,8 +260,8 @@ export default function CinematicReveal({ orbitMoments, moments }) {
           {/* The Hero Image Inside The Center Circle */}
           <div className="center-image-portal">
             <img
-              key={`${activeMoment.id}-${activeMoment.url}`}
-              src={activeMoment.url || activeMoment.thumb}
+              key={activeMoment.id}
+              src={activeMoment.url}
               alt={activeMoment.title}
               className="center-active-photo kenburns-motion"
             />
@@ -341,7 +310,7 @@ export default function CinematicReveal({ orbitMoments, moments }) {
         <div className="meta-category-row">
           <span className="meta-category-badge">{activeMoment.tag}</span>
           <span className="meta-index-ticker">
-            0{safeIndex + 1} <span className="text-white/30">/</span> 0{galleryMoments.length}
+            0{activeIndex + 1} <span className="text-white/30">/</span> 0{galleryMoments.length}
           </span>
         </div>
 
@@ -351,16 +320,15 @@ export default function CinematicReveal({ orbitMoments, moments }) {
         {/* Thumbnail Selector Strip */}
         <div className="meta-thumbnails-strip">
           {galleryMoments.map((item, idx) => {
-            const isSelected = idx === safeIndex;
-            const thumbDisplay = item.thumb || item.url;
+            const isSelected = idx === activeIndex;
             return (
               <button
-                key={item.id || idx}
+                key={item.id}
                 onClick={() => triggerFrameChange(idx)}
                 className={`thumb-nav-pill ${isSelected ? 'thumb-nav-active' : ''}`}
                 title={item.title}
               >
-                <img src={thumbDisplay} alt={item.tag} className="thumb-nav-img" />
+                <img src={item.thumb} alt={item.tag} className="thumb-nav-img" />
                 <span className="thumb-nav-index">{idx + 1}</span>
               </button>
             );
