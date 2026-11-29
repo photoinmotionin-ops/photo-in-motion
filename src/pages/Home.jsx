@@ -321,13 +321,18 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* 2. CINEMATIC FILM STRIP */}
+      {/* 2. CINEMATIC FILM STRIP (KEY PROP ENSURES IMMEDIATE RE-RENDER WHEN ADMIN MODIFIES IMAGES) */}
       <CinematicStrip 
+        key={
+          (content.stripTopWorks ? content.stripTopWorks.map(w => w.img || w.title).join(';') : 'strip-top-default') +
+          '|' +
+          (content.stripBottomWorks ? content.stripBottomWorks.map(w => w.img || w.title).join(';') : 'strip-bot-default')
+        }
         topWorks={content.stripTopWorks} 
         bottomWorks={content.stripBottomWorks} 
       />
 
-      {/* 3. 360° ORBIT APERTURE MOMENTS (KEY PROP ENSURES IMMEDIATE RE-RENDER ON UPLOAD) */}
+      {/* 3. 360° ORBIT APERTURE MOMENTS */}
       <CinematicReveal 
         key={content.orbitMoments ? content.orbitMoments.map(m => m.url || m.img).join(';') : 'orbit-default'}
         moments={content.orbitMoments} 

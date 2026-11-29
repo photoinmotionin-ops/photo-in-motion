@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Film } from 'lucide-react';
 
-const rowTopWorks = [
+const defaultRowTopWorks = [
   {
     id: 't1',
     title: 'Forever Begins',
@@ -35,7 +35,7 @@ const rowTopWorks = [
   }
 ];
 
-const rowBottomWorks = [
+const defaultRowBottomWorks = [
   {
     id: 'b1',
     title: 'Marigold Showers',
@@ -68,8 +68,12 @@ const rowBottomWorks = [
   }
 ];
 
-export default function CinematicStrip() {
+export default function CinematicStrip({ topWorks, bottomWorks }) {
   const containerRef = useRef(null);
+
+  // Use props from admin / backend if available, otherwise use defaults
+  const activeTopWorks = (topWorks && topWorks.length > 0) ? topWorks : defaultRowTopWorks;
+  const activeBottomWorks = (bottomWorks && bottomWorks.length > 0) ? bottomWorks : defaultRowBottomWorks;
 
   // Parallax scroll effects
   const { scrollYProgress } = useScroll({
@@ -173,15 +177,15 @@ export default function CinematicStrip() {
           </div>
 
           <motion.div style={{ x: xRow1 }} className="film-ribbon-row">
-            {rowTopWorks.concat(rowTopWorks).map((work, idx) => (
-              <div key={`top-${work.id}-${idx}`} className="film-cell-card group">
+            {activeTopWorks.concat(activeTopWorks).map((work, idx) => (
+              <div key={`top-${work.id || idx}-${idx}`} className="film-cell-card group">
                 <div className="film-cell-inner">
-                  <img src={work.img} alt={work.title} className="film-cell-img" loading="lazy" />
+                  <img src={work.img} alt={work.title || 'Cinematic Film Frame'} className="film-cell-img" loading="lazy" />
                   <div className="film-cell-overlay">
                     <span className="film-cell-cat">{work.category}</span>
                     <h5 className="film-cell-title">{work.title}</h5>
                   </div>
-                  <div className="film-frame-number">#{String((idx % rowTopWorks.length) + 1).padStart(2, '0')}</div>
+                  <div className="film-frame-number">#{String((idx % activeTopWorks.length) + 1).padStart(2, '0')}</div>
                 </div>
               </div>
             ))}
@@ -211,15 +215,15 @@ export default function CinematicStrip() {
           </div>
 
           <motion.div style={{ x: xRow2 }} className="film-ribbon-row">
-            {rowBottomWorks.concat(rowBottomWorks).map((work, idx) => (
-              <div key={`bot-${work.id}-${idx}`} className="film-cell-card group">
+            {activeBottomWorks.concat(activeBottomWorks).map((work, idx) => (
+              <div key={`bot-${work.id || idx}-${idx}`} className="film-cell-card group">
                 <div className="film-cell-inner">
-                  <img src={work.img} alt={work.title} className="film-cell-img" loading="lazy" />
+                  <img src={work.img} alt={work.title || 'Cinematic Film Frame'} className="film-cell-img" loading="lazy" />
                   <div className="film-cell-overlay">
                     <span className="film-cell-cat">{work.category}</span>
                     <h5 className="film-cell-title">{work.title}</h5>
                   </div>
-                  <div className="film-frame-number">#{String((idx % rowBottomWorks.length) + 6).padStart(2, '0')}</div>
+                  <div className="film-frame-number">#{String((idx % activeBottomWorks.length) + 6).padStart(2, '0')}</div>
                 </div>
               </div>
             ))}

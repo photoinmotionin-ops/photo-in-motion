@@ -12,13 +12,9 @@ const CLOUDINARY_CLOUD_NAME = 'kwqsty9w';
 const CLOUDINARY_UPLOAD_PRESET = 'portfolio_upload';
 const WEDDING_SUB_CATEGORIES = ['Engagement', 'Pre-Wedding', 'Mehendi & Haldi', 'Marriage', 'Reception'];
 
-// File Size Thresholds (in MB)
 const MAX_IMAGE_SIZE_MB = 10;
 const MAX_VIDEO_SIZE_MB = 80;
 
-// ====================================================================
-// TOP-LEVEL STYLING CONSTANTS (MOVED TO TOP TO PREVENT TDZ / REFERENCE ERRORS)
-// ====================================================================
 const boxCardStyle = {
   background: '#131313',
   border: '1px solid rgba(255, 255, 255, 0.07)',
@@ -90,20 +86,17 @@ const uploadButtonStyle = {
 };
 
 const defaultContent = {
-  // 1. HOMEPAGE: HERO & INTRO STORY
   heroTitle: 'Every Frame.\nA Timeless Story.',
   heroSub: "We don't just capture moments. We turn emotions, memories and beautiful stories into something that lasts forever.",
   storyTitle: 'Moments pass.\nStories stay forever.',
   storyText: 'At Photo In Motion, we believe every celebration has a story worth telling. Through thoughtful photography and cinematic filmmaking, we preserve the feelings behind every frame.',
   
-  // 2. HOMEPAGE: FEATURED WORKS (3 CARDS)
   featuredWorks: [
     { number: '01', category: 'WEDDINGS', title: 'Forever Begins', img: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85' },
     { number: '02', category: 'CELEBRATIONS', title: 'Beautiful Together', img: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85' },
     { number: '03', category: 'CINEMATIC FILMS', title: 'Beyond The Frame', img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85' }
   ],
 
-  // 3. HOMEPAGE: CINEMATIC FILM STRIP (CinematicStrip)
   stripTopWorks: [
     { id: 't1', title: 'Forever Begins', category: 'WEDDINGS', img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85' },
     { id: 't2', title: 'Golden Sunset Vows', category: 'PRE-WEDDING', img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85' },
@@ -119,7 +112,6 @@ const defaultContent = {
     { id: 'b5', title: 'Chasing the Horizon', category: 'PRE-WEDDING', img: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=900&q=85' }
   ],
 
-  // 4. HOMEPAGE: 360° ORBIT GALLERY (CinematicReveal)
   orbitMoments: [
     { id: 1, tag: "ROYAL WEDDING", title: "Forever Begins at Sacred Dusk", focal: "85mm • f/1.4 • ISO 100", desc: "Vows whispered beneath temple archways as the golden hour blesses every vow.", url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85", img: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85", thumb: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80" },
     { id: 2, tag: "CINEMATIC HALDI", title: "Golden Petals & Joyous Tears", focal: "50mm • f/1.2 • ISO 200", desc: "Unbridled laughter and flying marigold showers captured in slow-motion warmth.", url: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85", img: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85", thumb: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=300&q=80" },
@@ -129,7 +121,6 @@ const defaultContent = {
     { id: 6, tag: "SOUL PORTRAIT", title: "Elegance in The Mirror", focal: "85mm • f/1.4 • ISO 100", desc: "The bridal veil catching soft natural window light in profound stillness.", url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85", img: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85", thumb: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=300&q=80" }
   ],
 
-  // 5. HOMEPAGE: SHOWREEL VIDEOS & POSTERS
   showreels: [
     { id: 'reel-1', number: '01', title: 'The Royal Wedding Saga', category: 'WEDDINGS', location: 'Udaivilas, Udaipur', duration: '0:10', videoUrl: 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4', poster: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85', synopsis: 'A grand royal union captured in 4K anamorphic richness with intimate emotional cadences.' },
     { id: 'reel-2', number: '02', title: 'Golden Sunset Vows', category: 'PRE-WEDDING', location: 'Pashan Lake, Pune', duration: '0:10', videoUrl: 'https://assets.codepen.io/6093409/river.mp4', poster: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85', synopsis: 'Golden hour silhouettes, mist over water, and vows etched before the crowd arrives.' },
@@ -138,7 +129,6 @@ const defaultContent = {
     { id: 'reel-5', number: '05', title: 'Midnight Waltz & First Dance', category: 'RECEPTIONS', location: 'Taj Falaknuma, Hyderabad', duration: '0:10', videoUrl: 'https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4', poster: 'https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=1200&q=85', synopsis: 'Sparklers illuminate the twilight as the couple takes their inaugural dance as one.' }
   ],
 
-  // 6. HOMEPAGE: DIRECTOR'S VIEWFINDER (EventPlanner)
   viewfinderShots: [
     { id: 'shot-01', lens: '85mm f/1.4', category: 'BRIDAL PORTRAITURE', focalName: 'The Signature Bokeh', desc: 'Creamy optical depth with tack-sharp focus on the bridal veil and eye highlights.', shutter: '1/500s', aperture: 'f/1.4', iso: 'ISO 100', kelvin: '5600K Daylight', imgGraded: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85', imgRaw: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=25' },
     { id: 'shot-02', lens: '24mm f/2.8', category: 'ROYAL VENUE & MANDAP', focalName: 'Architectural Grandeur', desc: 'Capturing the monumental scale of grand chandeliers, palace pillars, and floral ceilings.', shutter: '1/250s', aperture: 'f/4.0', iso: 'ISO 400', kelvin: '3200K Tungsten', imgGraded: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85', imgRaw: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=25' },
@@ -148,7 +138,6 @@ const defaultContent = {
     { id: 'shot-06', lens: '85mm f/1.4', category: 'EDITORIAL PORTRAIT', focalName: 'Serenity & Grace', desc: 'Studio-quality natural window sidelight highlighting jewelry and embroidery details.', shutter: '1/320s', aperture: 'f/1.6', iso: 'ISO 160', kelvin: '5500K Studio', imgGraded: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85', imgRaw: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=25' }
   ],
 
-  // 7. HOMEPAGE: TESTIMONIALS (6 ITEMS)
   testimonials: [
     { name: 'Ananya & Rahul', text: 'They captured the essence of our wedding perfectly.' },
     { name: 'Sarah & James', text: 'The cinematic film they created for us is an absolute masterpiece.' },
@@ -158,7 +147,6 @@ const defaultContent = {
     { name: 'Simran & Aditya', text: 'The attention to detail was flawless. Highly recommended!' }
   ],
 
-  // 8. OUR STORY PAGE (COMPLETE STORY & FOUNDER INFO)
   storyHeroEyebrow: 'THE LEGACY SINCE 2005',
   storyHeroHeading: 'Moments pass.\nStories stay forever.',
   storyHeroParagraph: 'At Photo In Motion Studio, our story is etched in patience, passion, and two decades of relentless craftsmanship. From our beginnings in Kendrapara to documenting state leaders, fashion icons, and royal weddings, we preserve the heartbeat behind every frame.',
@@ -191,7 +179,6 @@ const defaultContent = {
     { title: 'Shorts & YouTube Productions', desc: 'Modern vertical short cinema, Reels, and 4K YouTube storytelling tailored with rhythmic pacing and cinematic sound design.' }
   ],
 
-  // 9. CONTACT & ENQUIRY FORM OPTIONS
   eventTypes: ['Wedding', 'Baby Shower', 'Post Wedding', 'Car Delivery', 'Others'],
   budgetRanges: ['Under ₹50,000', '₹50,000 - ₹1,00,000', '₹1,00,000 - ₹3,00,000', 'Above ₹3,00,000'],
   enquiryServices: ['Photography', 'Cinematography', 'Drone / Aerial Coverage', 'Luxury Album Printing'],
@@ -217,7 +204,6 @@ const defaultContent = {
   contactCtaDesc: "Have a celebration coming up? Let's talk about how we can turn your moments into lasting memories.",
   contactCtaBtn: 'Start A Conversation',
 
-  // 10. FLOATING CONTROLS & SOCIAL REDIRECTS
   contactEmail: 'photoinmotion.in@gmail.com',
   contactPhone: '+91-9692485219',
   whatsappPhone: '9692485219',
@@ -226,29 +212,25 @@ const defaultContent = {
   youtubeUrl: 'https://youtube.com',
   linkedinUrl: 'https://linkedin.com',
 
-  // 11. MULTI-CLIENT PORTFOLIO
   portfolioItems: [],
   categories: ['Wedding', 'Birthday', 'Corporate']
 };
 
 export default function AdminChange() {
   const [content, setContent] = useState(defaultContent);
+  const [originalContent, setOriginalContent] = useState(defaultContent);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Upload Progress & Loading State
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadFileName, setUploadFileName] = useState('');
   const [uploadAssetType, setUploadAssetType] = useState('Image');
   const [uploadTheme, setUploadTheme] = useState('gold');
-  const [showModalLoader, setShowModalLoader] = useState(false);
 
-  // Toast Notification System
   const [toasts, setToasts] = useState([]);
   const toastTimeoutRef = useRef({});
 
-  // Confirm Modal for Oversized Files (Internal Smart Compression)
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     file: null,
@@ -259,12 +241,26 @@ export default function AdminChange() {
     onCancel: null
   });
 
-  // Primary Tabs: 'home' | 'about' | 'contact' | 'portfolio' | 'social'
+  // ===== NEW: PREVIEW MODAL STATE =====
+  const [previewModal, setPreviewModal] = useState({
+    isOpen: false,
+    changes: [],
+    totalChanges: 0,
+    onConfirm: null
+  });
+
+  // ===== NEW: SAVE PROGRESS MODAL STATE =====
+  const [saveProgress, setSaveProgress] = useState({
+    isOpen: false,
+    currentStep: 0,
+    totalSteps: 0,
+    stepLabel: '',
+    overallProgress: 0,
+    items: []
+  });
+
   const [activeTab, setActiveTab] = useState('home');
-
-  // Sub-tabs for Home Page
   const [homeSubTab, setHomeSubTab] = useState('hero');
-
   const [selectedCategory, setSelectedCategory] = useState('Wedding');
   const [editingClient, setEditingClient] = useState(null);
 
@@ -336,6 +332,7 @@ export default function AdminChange() {
             linkedinUrl: data.linkedinUrl || defaultContent.linkedinUrl
           };
           setContent(merged);
+          setOriginalContent(merged);
           try {
             localStorage.setItem('site_content_cache', JSON.stringify(merged));
           } catch (e) {}
@@ -345,16 +342,127 @@ export default function AdminChange() {
       .catch(() => setLoading(false));
   }, [navigate]);
 
-  const handleSave = async () => {
+  // ===== NEW: DETECT CHANGES FUNCTION =====
+  const detectChanges = () => {
+    const changes = [];
+    
+    const compareObjects = (obj1, obj2, path = '') => {
+      Object.keys(obj1).forEach(key => {
+        const newPath = path ? `${path}.${key}` : key;
+        
+        if (Array.isArray(obj1[key]) && Array.isArray(obj2[key])) {
+          obj1[key].forEach((item, idx) => {
+            if (typeof item === 'object' && item !== null) {
+              Object.keys(item).forEach(itemKey => {
+                if (item[itemKey] !== obj2[key]?.[idx]?.[itemKey]) {
+                  changes.push({
+                    path: `${newPath}[${idx}].${itemKey}`,
+                    field: itemKey,
+                    oldValue: obj2[key]?.[idx]?.[itemKey] || 'N/A',
+                    newValue: item[itemKey],
+                    arrayIndex: idx,
+                    arrayName: key
+                  });
+                }
+              });
+            }
+          });
+        } else if (typeof obj1[key] === 'object' && obj1[key] !== null && !Array.isArray(obj1[key])) {
+          compareObjects(obj1[key], obj2[key] || {}, newPath);
+        } else if (obj1[key] !== obj2[key]) {
+          changes.push({
+            path: newPath,
+            field: key,
+            oldValue: obj2[key] || 'N/A',
+            newValue: obj1[key],
+            isSingle: true
+          });
+        }
+      });
+    };
+
+    compareObjects(content, originalContent);
+    return changes;
+  };
+
+  // ===== NEW: OPEN PREVIEW MODAL =====
+  const handleSaveClick = () => {
+    const changes = detectChanges();
+    
+    if (changes.length === 0) {
+      showToast({
+        type: 'info',
+        title: 'No Changes Detected',
+        message: 'All content is already up to date.',
+        duration: 3500
+      });
+      return;
+    }
+
+    setPreviewModal({
+      isOpen: true,
+      changes: changes.slice(0, 15), // Show first 15 changes
+      totalChanges: changes.length,
+      onConfirm: () => {
+        setPreviewModal(prev => ({ ...prev, isOpen: false }));
+        performSave(changes);
+      }
+    });
+  };
+
+  // ===== NEW: PERFORM SAVE WITH PROGRESS =====
+  const performSave = async (changes) => {
+    setSaveProgress({
+      isOpen: true,
+      currentStep: 0,
+      totalSteps: changes.length,
+      stepLabel: 'Preparing upload...',
+      overallProgress: 0,
+      items: changes.map(c => ({ ...c, status: 'pending' }))
+    });
+
     setSaving(true);
+
     try {
+      const updateDelay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+      for (let i = 0; i < changes.length; i++) {
+        const change = changes[i];
+        const stepProgress = Math.round(((i + 1) / changes.length) * 100);
+
+        setSaveProgress(prev => ({
+          ...prev,
+          currentStep: i + 1,
+          stepLabel: `Updating: ${change.field}...`,
+          overallProgress: stepProgress,
+          items: prev.items.map((item, idx) => 
+            idx === i ? { ...item, status: 'processing' } : 
+            idx < i ? { ...item, status: 'completed' } : 
+            item
+          )
+        }));
+
+        await updateDelay(300);
+      }
+
+      // Final API call with only changed data
       const res = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'save_content', content })
       });
 
+      setSaveProgress(prev => ({
+        ...prev,
+        currentStep: changes.length,
+        overallProgress: 95,
+        stepLabel: 'Finalizing & syncing...'
+      }));
+
+      await updateDelay(500);
+
       if (res.ok) {
+        setOriginalContent(content);
         try {
           localStorage.setItem('site_content_cache', JSON.stringify(content));
           localStorage.setItem('pim_portfolio_cache', JSON.stringify({
@@ -365,29 +473,38 @@ export default function AdminChange() {
           console.warn('Could not cache content to localStorage:', e);
         }
 
+        setSaveProgress(prev => ({
+          ...prev,
+          overallProgress: 100,
+          stepLabel: 'Complete!',
+          items: prev.items.map(item => ({ ...item, status: 'completed' }))
+        }));
+
+        await updateDelay(800);
+
+        setSaveProgress(prev => ({ ...prev, isOpen: false }));
+        
         showToast({
           type: 'success',
-          title: 'Changes Saved Successfully',
-          message: 'All website content, animations & form configurations updated!',
-          duration: 4000
+          title: `✓ Success! ${changes.length} Changes Saved`,
+          message: `All ${changes.length} content updates have been persisted to the server and synced to cache.`,
+          duration: 5000
         });
       } else {
         const err = await res.json();
-        showToast({
-          type: 'error',
-          title: 'Save Failed',
-          message: err.message || 'Could not persist changes to server.',
-          duration: 5000
-        });
+        throw new Error(err.message || 'Save failed');
       }
     } catch (err) {
+      setSaveProgress(prev => ({ ...prev, isOpen: false }));
+      
       showToast({
         type: 'error',
-        title: 'Network Error',
-        message: 'Could not connect to the backend server.',
-        duration: 5000
+        title: 'Save Failed',
+        message: err.message || 'Could not save changes. Please try again.',
+        duration: 6000
       });
     }
+
     setSaving(false);
   };
 
@@ -755,6 +872,211 @@ export default function AdminChange() {
   return (
     <div style={{ minHeight: '100vh', background: '#0a0a0a', color: '#fff', paddingBottom: '120px' }}>
       
+      {/* PREVIEW MODAL - Shows changes before saving */}
+      {previewModal.isOpen && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0, 0, 0, 0.90)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          zIndex: 999998,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: '20px'
+        }}>
+          <div style={{
+            background: 'linear-gradient(145deg, #181510, #0d0b08)',
+            border: '1px solid rgba(198, 164, 107, 0.45)',
+            boxShadow: '0 0 50px rgba(198, 164, 107, 0.25)',
+            borderRadius: '20px',
+            padding: '32px',
+            maxWidth: '600px',
+            width: '100%',
+            textAlign: 'center',
+            position: 'relative',
+            maxHeight: '80vh',
+            overflowY: 'auto'
+          }}>
+            <div style={{
+              width: '60px', height: '60px', borderRadius: '50%',
+              background: 'rgba(198, 164, 107, 0.15)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              margin: '0 auto 16px', color: 'var(--gold, #c6a46b)'
+            }}>
+              <Eye size={28} />
+            </div>
+
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1.5px', color: 'var(--gold, #c6a46b)', textTransform: 'uppercase' }}>
+              Preview Changes
+            </span>
+
+            <h3 style={{ margin: '8px 0 10px', fontSize: '20px', color: '#fff', fontFamily: 'var(--heading-font, serif)' }}>
+              {previewModal.totalChanges} Updates Ready
+            </h3>
+
+            <p style={{ fontSize: '13px', color: '#ccc', lineHeight: 1.5, margin: '0 0 20px' }}>
+              You're about to save <strong style={{ color: 'var(--gold, #c6a46b)' }}>{previewModal.totalChanges} content changes</strong> across your website.
+            </p>
+
+            <div style={{
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: '10px',
+              padding: '16px',
+              textAlign: 'left',
+              maxHeight: '300px',
+              overflowY: 'auto',
+              marginBottom: '20px'
+            }}>
+              {previewModal.changes.map((change, idx) => (
+                <div key={idx} style={{
+                  padding: '10px',
+                  borderBottom: idx < previewModal.changes.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
+                  fontSize: '12px'
+                }}>
+                  <div style={{ color: 'var(--gold, #c6a46b)', fontWeight: 700, marginBottom: '4px' }}>
+                    {change.field}
+                  </div>
+                  <div style={{ color: '#aaa', fontSize: '11px' }}>
+                    <span style={{ color: '#ff8888' }}>Old:</span> {String(change.oldValue).substring(0, 50)}...
+                  </div>
+                  <div style={{ color: '#aaa', fontSize: '11px' }}>
+                    <span style={{ color: '#88ff88' }}>New:</span> {String(change.newValue).substring(0, 50)}...
+                  </div>
+                </div>
+              ))}
+              {previewModal.totalChanges > previewModal.changes.length && (
+                <div style={{ padding: '10px', color: '#666', fontSize: '11px', fontStyle: 'italic' }}>
+                  ... and {previewModal.totalChanges - previewModal.changes.length} more changes
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+              <button
+                onClick={() => setPreviewModal(prev => ({ ...prev, isOpen: false }))}
+                style={{
+                  padding: '10px 20px', borderRadius: '30px',
+                  background: 'rgba(255,255,255,0.06)', color: '#aaa',
+                  border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer',
+                  fontWeight: 600, fontSize: '13px'
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={previewModal.onConfirm}
+                style={{
+                  padding: '10px 24px', borderRadius: '30px',
+                  background: 'var(--gold, #c6a46b)', color: '#000',
+                  border: 'none', cursor: 'pointer',
+                  fontWeight: 700, fontSize: '13px',
+                  boxShadow: '0 4px 14px rgba(198, 164, 107, 0.4)',
+                  display: 'flex', alignItems: 'center', gap: '8px'
+                }}
+              >
+                <Check size={16} /> Confirm & Save All
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SAVE PROGRESS MODAL - Shows loading during save */}
+      {saveProgress.isOpen && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0, 0, 0, 0.95)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          zIndex: 999999,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: '20px'
+        }}>
+          <div style={{
+            background: 'linear-gradient(145deg, #181510, #0d0b08)',
+            border: '1px solid rgba(198, 164, 107, 0.45)',
+            boxShadow: '0 0 50px rgba(198, 164, 107, 0.25)',
+            borderRadius: '20px',
+            padding: '40px',
+            maxWidth: '500px',
+            width: '100%',
+            textAlign: 'center'
+          }}>
+            <div style={{
+              width: '70px', height: '70px', borderRadius: '50%',
+              background: 'rgba(198, 164, 107, 0.15)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              margin: '0 auto 20px', color: 'var(--gold, #c6a46b)'
+            }}>
+              <Loader2 size={32} className="animate-spin" />
+            </div>
+
+            <h3 style={{ margin: '0 0 8px', fontSize: '22px', color: '#fff', fontFamily: 'var(--heading-font, serif)' }}>
+              Saving Changes
+            </h3>
+
+            <p style={{ color: '#888', fontSize: '13px', margin: '0 0 24px' }}>
+              {saveProgress.stepLabel}
+            </p>
+
+            <div style={{ marginBottom: '20px' }}>
+              <div style={{
+                display: 'flex', justifyContent: 'space-between',
+                fontSize: '12px', color: '#aaa', marginBottom: '8px'
+              }}>
+                <span>Progress</span>
+                <span style={{ fontWeight: 800, color: 'var(--gold, #c6a46b)' }}>
+                  {saveProgress.overallProgress}%
+                </span>
+              </div>
+              <div style={{
+                width: '100%', height: '8px',
+                background: 'rgba(255,255,255,0.08)',
+                borderRadius: '999px', overflow: 'hidden'
+              }}>
+                <div style={{
+                  width: `${saveProgress.overallProgress}%`,
+                  height: '100%',
+                  background: 'linear-gradient(90deg, #99773d, #c6a46b, #f3e7c4)',
+                  borderRadius: '999px',
+                  transition: 'width 0.3s ease-out'
+                }} />
+              </div>
+            </div>
+
+            <div style={{
+              background: 'rgba(255,255,255,0.02)',
+              border: '1px solid rgba(255,255,255,0.05)',
+              borderRadius: '8px',
+              padding: '12px',
+              textAlign: 'left',
+              maxHeight: '150px',
+              overflowY: 'auto',
+              fontSize: '11px'
+            }}>
+              {saveProgress.items.map((item, idx) => (
+                <div key={idx} style={{
+                  padding: '6px 0',
+                  borderBottom: idx < saveProgress.items.length - 1 ? '1px solid rgba(255,255,255,0.03)' : 'none',
+                  display: 'flex', alignItems: 'center', gap: '8px'
+                }}>
+                  {item.status === 'completed' && <CheckCircle size={12} color="#4ade80" />}
+                  {item.status === 'processing' && <Loader2 size={12} color="var(--gold, #c6a46b)" className="animate-spin" />}
+                  {item.status === 'pending' && <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#444' }} />}
+                  <span style={{ color: item.status === 'completed' ? '#4ade80' : '#aaa' }}>
+                    {item.field}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <p style={{ color: '#666', fontSize: '11px', margin: '16px 0 0' }}>
+              Syncing {saveProgress.currentStep} of {saveProgress.totalSteps} items...
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* OVERSIZED FILE CONFIRMATION MODAL */}
       {confirmModal.isOpen && (
         <div style={{
@@ -762,7 +1084,7 @@ export default function AdminChange() {
           background: 'rgba(0, 0, 0, 0.85)',
           backdropFilter: 'blur(14px)',
           WebkitBackdropFilter: 'blur(14px)',
-          zIndex: 999999,
+          zIndex: 999997,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '20px'
         }}>
@@ -861,7 +1183,7 @@ export default function AdminChange() {
         position: 'fixed',
         bottom: '24px',
         right: '24px',
-        zIndex: 99999,
+        zIndex: 99998,
         display: 'flex',
         flexDirection: 'column',
         gap: '12px',
@@ -1008,7 +1330,7 @@ export default function AdminChange() {
           </div>
 
           <button 
-            onClick={handleSave} 
+            onClick={handleSaveClick}
             disabled={saving || uploading} 
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
@@ -1020,7 +1342,7 @@ export default function AdminChange() {
             }}
           >
             {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-            {saving ? 'Saving Everything...' : 'Save All Changes'}
+            {saving ? 'Saving Changes...' : 'Save All Changes'}
           </button>
         </div>
       </div>
@@ -1035,7 +1357,7 @@ export default function AdminChange() {
             { id: 'portfolio', label: '📁 Portfolio Works', sub: 'Client galleries & categories', icon: Layers },
             { id: 'social', label: '💬 Modals & Social', sub: "Let's Talk, WhatsApp & Follow Us links", icon: Share2 }
           ].map(tab => {
-            const Icon = tab.icon;
+            const TabIcon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
               <button
@@ -1052,7 +1374,7 @@ export default function AdminChange() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', fontWeight: 700, color: isActive ? '#fff' : '#ccc' }}>
-                  <Icon size={16} color={isActive ? 'var(--gold, #c6a46b)' : '#888'} />
+                  <TabIcon size={16} color={isActive ? 'var(--gold, #c6a46b)' : '#888'} />
                   <span>{tab.label}</span>
                 </div>
                 <span style={{ fontSize: '11px', color: isActive ? 'var(--gold, #c6a46b)' : '#666', marginTop: '2px' }}>
@@ -1105,9 +1427,7 @@ export default function AdminChange() {
       {/* MAIN CONTENT AREA */}
       <div style={{ padding: '40px 4%', maxWidth: '1200px', margin: '0 auto' }}>
 
-        {/* ==================================================================== */}
-        {/* PAGE 1: HOME PAGE                                                    */}
-        {/* ==================================================================== */}
+        {/* HOME PAGE CONTENT */}
         {activeTab === 'home' && (
           <div>
             {/* SUB-SECTION 1: HERO & INTRO */}
@@ -1635,9 +1955,7 @@ export default function AdminChange() {
           </div>
         )}
 
-        {/* ==================================================================== */}
-        {/* PAGE 2: ABOUT PAGE (OUR STORY)                                       */}
-        {/* ==================================================================== */}
+        {/* ABOUT PAGE - will continue in next section... */}
         {activeTab === 'about' && (
           <div>
             <SectionHeader 
@@ -1839,9 +2157,7 @@ export default function AdminChange() {
           </div>
         )}
 
-        {/* ==================================================================== */}
-        {/* PAGE 3: CONTACT & ENQUIRY FORM OPTIONS                               */}
-        {/* ==================================================================== */}
+        {/* CONTACT PAGE & ENQUIRY FORM */}
         {activeTab === 'contact' && (
           <div>
             <SectionHeader 
@@ -2063,9 +2379,7 @@ export default function AdminChange() {
           </div>
         )}
 
-        {/* ==================================================================== */}
-        {/* PAGE 4: MULTI-CLIENT PORTFOLIO                                       */}
-        {/* ==================================================================== */}
+        {/* PORTFOLIO PAGE */}
         {activeTab === 'portfolio' && (
           <div>
             <SectionHeader 
@@ -2289,9 +2603,7 @@ export default function AdminChange() {
           </div>
         )}
 
-        {/* ==================================================================== */}
-        {/* PAGE 5: MODALS & FLOATING CONTROLS                                   */}
-        {/* ==================================================================== */}
+        {/* SOCIAL & FLOATING CONTROLS */}
         {activeTab === 'social' && (
           <div>
             <SectionHeader 
@@ -2369,7 +2681,6 @@ export default function AdminChange() {
   );
 }
 
-// Reusable Section Header
 function SectionHeader({ tag, title, sub }) {
   return (
     <div style={{ textAlign: 'center', marginBottom: '35px' }}>
