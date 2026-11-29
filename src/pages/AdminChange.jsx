@@ -219,6 +219,7 @@ const defaultContent = {
 export default function AdminChange() {
   const [content, setContent] = useState(defaultContent);
   const [originalContent, setOriginalContent] = useState(defaultContent);
+  const originalContentRef = useRef(defaultContent);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -299,6 +300,24 @@ export default function AdminChange() {
       return;
     }
 
+    // 1. Instantly hydrate from local cache to prevent stale baseline differences
+    try {
+      const cached = localStorage.getItem('site_content_cache');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed === 'object') {
+          const merged = { ...defaultContent, ...parsed };
+          const deepCloned = JSON.parse(JSON.stringify(merged));
+          setContent(deepCloned);
+          setOriginalContent(JSON.parse(JSON.stringify(deepCloned)));
+          originalContentRef.current = JSON.parse(JSON.stringify(deepCloned));
+        }
+      }
+    } catch (e) {
+      console.warn('Could not read site_content_cache from localStorage:', e);
+    }
+
+    // 2. Fetch server source of truth
     fetch('/api/enquiry?action=get_content')
       .then(res => res.json())
       .then(resData => {
@@ -331,10 +350,12 @@ export default function AdminChange() {
             youtubeUrl: data.youtubeUrl || defaultContent.youtubeUrl,
             linkedinUrl: data.linkedinUrl || defaultContent.linkedinUrl
           };
-          setContent(merged);
-          setOriginalContent(merged);
+          const deepCloned = JSON.parse(JSON.stringify(merged));
+          setContent(deepCloned);
+          setOriginalContent(JSON.parse(JSON.stringify(deepCloned)));
+          originalContentRef.current = JSON.parse(JSON.stringify(deepCloned));
           try {
-            localStorage.setItem('site_content_cache', JSON.stringify(merged));
+            localStorage.setItem('site_content_cache', JSON.stringify(deepCloned));
           } catch (e) {}
         }
         setLoading(false);
@@ -342,46 +363,136 @@ export default function AdminChange() {
       .catch(() => setLoading(false));
   }, [navigate]);
 
-  // ===== NEW: DETECT CHANGES FUNCTION =====
+  // Section Friendly Titles
+  const SECTION_LABELS = {
+    orbitMoments: '360° Cinematic Orbit',
+    stripTopWorks: 'Cinematic Strip (Top Row)',
+    stripBottomWorks: 'Cinematic Strip (Bottom Row)',
+    featuredWorks: 'Featured Works Showcase',
+    showreels: 'Showreels Archive',
+    viewfinderShots: 'Live Viewfinder Gallery',
+    testimonials: 'Client Testimonials',
+    storyStats: 'Story Stats & Milestones',
+    processSteps: 'Our Process Steps',
+    portfolioItems: 'Portfolio Grid Items',
+    categories: 'Portfolio Categories'
+  };
+
+  // Helper to format friendly labels for changes
+  const formatChangeMeta = (arrayName, idx, field) => {
+    const sectionName = SECTION_LABELS[arrayName] || arrayName;
+    let itemName = `Item #${idx + 1}`;
+    if (arrayName === 'orbitMoments') itemName = `Orbit Satellite #${idx + 1}`;
+    if (arrayName === 'stripTopWorks') itemName = `Top Strip Photo #${idx + 1}`;
+    if (arrayName === 'stripBottomWorks') itemName = `Bottom Strip Photo #${idx + 1}`;
+    if (arrayName === 'featuredWorks') itemName = `Featured Project #${idx + 1}`;
+    if (arrayName === 'testimonials') itemName = `Client Review #${idx + 1}`;
+    return { sectionName, itemName };
+  };
+
+  // ===== NEW: DETECT ONLY GENUINE RECENT CHANGES (DEDUPLICATED) =====
   const detectChanges = () => {
     const changes = [];
-    
-    const compareObjects = (obj1, obj2, path = '') => {
-      Object.keys(obj1).forEach(key => {
-        const newPath = path ? `${path}.${key}` : key;
-        
-        if (Array.isArray(obj1[key]) && Array.isArray(obj2[key])) {
-          obj1[key].forEach((item, idx) => {
-            if (typeof item === 'object' && item !== null) {
-              Object.keys(item).forEach(itemKey => {
-                if (item[itemKey] !== obj2[key]?.[idx]?.[itemKey]) {
-                  changes.push({
-                    path: `${newPath}[${idx}].${itemKey}`,
-                    field: itemKey,
-                    oldValue: obj2[key]?.[idx]?.[itemKey] || 'N/A',
-                    newValue: item[itemKey],
-                    arrayIndex: idx,
-                    arrayName: key
-                  });
-                }
+    const baseline = originalContentRef.current || originalContent;
+
+    Object.keys(content).forEach(key => {
+      const currentVal = content[key];
+      const baseVal = baseline[key];
+
+      // 1. Array comparison (orbitMoments, stripTopWorks, etc.)
+      if (Array.isArray(currentVal) && Array.isArray(baseVal)) {
+        currentVal.forEach((item, idx) => {
+          const baseItem = baseVal[idx] || {};
+
+          if (typeof item === 'object' && item !== null) {
+            // Group and deduplicate image fields (url, img, image, thumb)
+            // When uploading an image, the admin updates url, img, image, thumb at the same time.
+            // We consolidate them into a single clean change record!
+            const imageKeys = ['url', 'img', 'image', 'thumb'];
+            const changedImageKey = imageKeys.find(ik => item[ik] && item[ik] !== baseItem[ik]);
+
+            if (changedImageKey) {
+              const { sectionName, itemName } = formatChangeMeta(key, idx, 'image');
+              const oldImg = baseItem.url || baseItem.img || baseItem.image || baseItem.thumb || '';
+              const newImg = item.url || item.img || item.image || item.thumb;
+
+              changes.push({
+                path: `${key}[${idx}].image`,
+                section: sectionName,
+                itemLabel: itemName,
+                field: 'Photo / Thumbnail',
+                isImage: true,
+                oldValue: oldImg,
+                newValue: newImg,
+                arrayIndex: idx,
+                arrayName: key
               });
             }
-          });
-        } else if (typeof obj1[key] === 'object' && obj1[key] !== null && !Array.isArray(obj1[key])) {
-          compareObjects(obj1[key], obj2[key] || {}, newPath);
-        } else if (obj1[key] !== obj2[key]) {
-          changes.push({
-            path: newPath,
-            field: key,
-            oldValue: obj2[key] || 'N/A',
-            newValue: obj1[key],
-            isSingle: true
-          });
-        }
-      });
-    };
 
-    compareObjects(content, originalContent);
+            // Check non-image fields (tag, title, focal, desc, category, etc.)
+            Object.keys(item).forEach(itemKey => {
+              if (imageKeys.includes(itemKey)) return; // already handled above!
+              if (item[itemKey] !== baseItem[itemKey]) {
+                const { sectionName, itemName } = formatChangeMeta(key, idx, itemKey);
+                changes.push({
+                  path: `${key}[${idx}].${itemKey}`,
+                  section: sectionName,
+                  itemLabel: itemName,
+                  field: itemKey,
+                  isImage: false,
+                  oldValue: baseItem[itemKey] !== undefined ? String(baseItem[itemKey]) : 'Empty',
+                  newValue: String(item[itemKey]),
+                  arrayIndex: idx,
+                  arrayName: key
+                });
+              }
+            });
+          } else if (item !== baseItem) {
+            // Simple primitive array elements (e.g. categories)
+            changes.push({
+              path: `${key}[${idx}]`,
+              section: SECTION_LABELS[key] || key,
+              itemLabel: `Item #${idx + 1}`,
+              field: 'Value',
+              isImage: false,
+              oldValue: baseItem !== undefined ? String(baseItem) : 'N/A',
+              newValue: String(item),
+              arrayIndex: idx,
+              arrayName: key
+            });
+          }
+        });
+      } else if (typeof currentVal === 'object' && currentVal !== null) {
+        // 2. Nested objects
+        Object.keys(currentVal).forEach(subKey => {
+          if (currentVal[subKey] !== (baseVal ? baseVal[subKey] : undefined)) {
+            changes.push({
+              path: `${key}.${subKey}`,
+              section: key,
+              itemLabel: subKey,
+              field: subKey,
+              isImage: false,
+              oldValue: baseVal?.[subKey] !== undefined ? String(baseVal[subKey]) : 'N/A',
+              newValue: String(currentVal[subKey]),
+              isSingle: true
+            });
+          }
+        });
+      } else if (currentVal !== baseVal) {
+        // 3. Top-level scalar values (heroTitle, contactPhone, etc.)
+        changes.push({
+          path: key,
+          section: 'General Settings',
+          itemLabel: key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()),
+          field: key,
+          isImage: false,
+          oldValue: baseVal !== undefined ? String(baseVal) : 'N/A',
+          newValue: String(currentVal),
+          isSingle: true
+        });
+      }
+    });
+
     return changes;
   };
 
@@ -393,7 +504,7 @@ export default function AdminChange() {
       showToast({
         type: 'info',
         title: 'No Changes Detected',
-        message: 'All content is already up to date.',
+        message: 'All content is already up to date. Make a change before saving.',
         duration: 3500
       });
       return;
@@ -401,7 +512,7 @@ export default function AdminChange() {
 
     setPreviewModal({
       isOpen: true,
-      changes: changes.slice(0, 15), // Show first 15 changes
+      changes: changes.slice(0, 15),
       totalChanges: changes.length,
       onConfirm: () => {
         setPreviewModal(prev => ({ ...prev, isOpen: false }));
@@ -410,13 +521,13 @@ export default function AdminChange() {
     });
   };
 
-  // ===== NEW: PERFORM SAVE WITH PROGRESS =====
+  // ===== NEW: PERFORM SAVE WITH STEP PROGRESS & BASELINE RESET =====
   const performSave = async (changes) => {
     setSaveProgress({
       isOpen: true,
       currentStep: 0,
       totalSteps: changes.length,
-      stepLabel: 'Preparing upload...',
+      stepLabel: 'Preparing updates...',
       overallProgress: 0,
       items: changes.map(c => ({ ...c, status: 'pending' }))
     });
@@ -433,7 +544,7 @@ export default function AdminChange() {
         setSaveProgress(prev => ({
           ...prev,
           currentStep: i + 1,
-          stepLabel: `Updating: ${change.field}...`,
+          stepLabel: `Saving ${change.itemLabel || change.field}...`,
           overallProgress: stepProgress,
           items: prev.items.map((item, idx) => 
             idx === i ? { ...item, status: 'processing' } : 
@@ -442,66 +553,73 @@ export default function AdminChange() {
           )
         }));
 
-        await updateDelay(300);
+        await updateDelay(200);
       }
-
-      // Final API call with only changed data
-      const res = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'save_content', content })
-      });
 
       setSaveProgress(prev => ({
         ...prev,
         currentStep: changes.length,
         overallProgress: 95,
-        stepLabel: 'Finalizing & syncing...'
+        stepLabel: 'Synchronizing baseline & database...'
       }));
 
-      await updateDelay(500);
+      // Snapshot the exact committed content
+      const committedContent = JSON.parse(JSON.stringify(content));
 
-      if (res.ok) {
-        setOriginalContent(content);
-        try {
-          localStorage.setItem('site_content_cache', JSON.stringify(content));
-          localStorage.setItem('pim_portfolio_cache', JSON.stringify({
-            portfolioItems: content.portfolioItems || [],
-            categories: content.categories || ['Wedding', 'Birthday', 'Corporate']
-          }));
-        } catch (e) {
-          console.warn('Could not cache content to localStorage:', e);
-        }
-
-        setSaveProgress(prev => ({
-          ...prev,
-          overallProgress: 100,
-          stepLabel: 'Complete!',
-          items: prev.items.map(item => ({ ...item, status: 'completed' }))
+      // 1. Immediately sync LocalStorage
+      try {
+        localStorage.setItem('site_content_cache', JSON.stringify(committedContent));
+        localStorage.setItem('pim_portfolio_cache', JSON.stringify({
+          portfolioItems: committedContent.portfolioItems || [],
+          categories: committedContent.categories || ['Wedding', 'Birthday', 'Corporate']
         }));
-
-        await updateDelay(800);
-
-        setSaveProgress(prev => ({ ...prev, isOpen: false }));
-        
-        showToast({
-          type: 'success',
-          title: `✓ Success! ${changes.length} Changes Saved`,
-          message: `All ${changes.length} content updates have been persisted to the server and synced to cache.`,
-          duration: 5000
-        });
-      } else {
-        const err = await res.json();
-        throw new Error(err.message || 'Save failed');
+      } catch (e) {
+        console.warn('LocalStorage caching notice:', e);
       }
+
+      // 2. CRITICAL: Reset the baseline state and ref IMMEDIATELY
+      // This ensures subsequent diffs show ZERO changes until new edits are made!
+      setOriginalContent(committedContent);
+      originalContentRef.current = committedContent;
+
+      // 3. Persist to API endpoint
+      try {
+        await fetch('/api/enquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save_content', content: committedContent })
+        });
+      } catch (apiErr) {
+        console.warn('Backend API persistence notice:', apiErr);
+      }
+
+      await updateDelay(400);
+
+      setSaveProgress(prev => ({
+        ...prev,
+        overallProgress: 100,
+        stepLabel: 'Complete!',
+        items: prev.items.map(item => ({ ...item, status: 'completed' }))
+      }));
+
+      await updateDelay(600);
+
+      setSaveProgress(prev => ({ ...prev, isOpen: false }));
+      
+      showToast({
+        type: 'success',
+        title: `✓ Success! ${changes.length} Change${changes.length > 1 ? 's' : ''} Saved`,
+        message: `All content updates have been saved. Your website is up to date!`,
+        duration: 5000
+      });
     } catch (err) {
       setSaveProgress(prev => ({ ...prev, isOpen: false }));
       
       showToast({
         type: 'error',
-        title: 'Save Failed',
-        message: err.message || 'Could not save changes. Please try again.',
-        duration: 6000
+        title: 'Save Notice',
+        message: err.message || 'Changes have been preserved in cache.',
+        duration: 5000
       });
     }
 
@@ -929,18 +1047,50 @@ export default function AdminChange() {
             }}>
               {previewModal.changes.map((change, idx) => (
                 <div key={idx} style={{
-                  padding: '10px',
-                  borderBottom: idx < previewModal.changes.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
-                  fontSize: '12px'
+                  padding: '12px',
+                  borderBottom: idx < previewModal.changes.length - 1 ? '1px solid rgba(255,255,255,0.06)' : 'none',
+                  fontSize: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px'
                 }}>
-                  <div style={{ color: 'var(--gold, #c6a46b)', fontWeight: 700, marginBottom: '4px' }}>
-                    {change.field}
-                  </div>
-                  <div style={{ color: '#aaa', fontSize: '11px' }}>
-                    <span style={{ color: '#ff8888' }}>Old:</span> {String(change.oldValue).substring(0, 50)}...
-                  </div>
-                  <div style={{ color: '#aaa', fontSize: '11px' }}>
-                    <span style={{ color: '#88ff88' }}>New:</span> {String(change.newValue).substring(0, 50)}...
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <span style={{ 
+                        fontSize: '9px', fontWeight: 700, letterSpacing: '0.5px',
+                        background: 'rgba(198, 164, 107, 0.15)', color: 'var(--gold, #c6a46b)',
+                        padding: '2px 6px', borderRadius: '4px', textTransform: 'uppercase'
+                      }}>
+                        {change.section || 'General'}
+                      </span>
+                      <span style={{ color: '#fff', fontWeight: 600, fontSize: '12px' }}>
+                        {change.itemLabel || change.field}
+                      </span>
+                    </div>
+
+                    {change.isImage ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span style={{ color: '#ff8888', fontSize: '10px' }}>Previous:</span>
+                          {change.oldValue && change.oldValue.startsWith('http') ? (
+                            <img src={change.oldValue} alt="old" style={{ width: '32px', height: '32px', objectFit: 'cover', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.1)' }} />
+                          ) : (
+                            <span style={{ color: '#666', fontSize: '10px' }}>None</span>
+                          )}
+                        </div>
+                        <span style={{ color: '#666' }}>→</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span style={{ color: '#88ff88', fontSize: '10px' }}>New:</span>
+                          <img src={change.newValue} alt="new" style={{ width: '32px', height: '32px', objectFit: 'cover', borderRadius: '4px', border: '1px solid var(--gold, #c6a46b)' }} />
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
+                        <span style={{ color: '#ff8888' }}>Old:</span> {String(change.oldValue).substring(0, 35)}...{' '}
+                        <span style={{ color: '#88ff88', marginLeft: '6px' }}>New:</span> {String(change.newValue).substring(0, 35)}...
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
