@@ -6,8 +6,8 @@ export const config = {
   api: { bodyParser: { sizeLimit: '10mb' } },
 };
 
-const MY_EMAIL = 'photoinmotion.in@gmail.com'; 
-const MY_APP_PASSWORD = 'foizvbxjkidfmoet'; 
+const MY_EMAIL = 'photoinmotion.in@gmail.com';
+const MY_APP_PASSWORD = 'foizvbxjkidfmoet';
 
 const uri = process.env.MONGODB_URI;
 const DB_NAME = 'photoinmotion';
@@ -23,44 +23,38 @@ async function connectToDatabase() {
 
 export default async function handler(req, res) {
   const client = await connectToDatabase();
-  
+
   try {
     const db = client.db(DB_NAME);
     const enquiriesCol = db.collection('enquiries');
     const usersCol = db.collection('users');
 
+    // DELETE ENQUIRY FROM MONGODB
+    if (req.method === 'POST' && req.body.action === 'delete_enquiry') {
+      const { id } = req.body;
 
-// DELETE ENQUIRY FROM MONGODB
-if (req.method === 'POST' && req.body.action === 'delete_enquiry') {
-  const { id } = req.body;
+      if (!id || !ObjectId.isValid(id)) {
+        return res.status(400).json({ message: 'Invalid enquiry ID' });
+      }
 
-  if (!id || !ObjectId.isValid(id)) {
-    return res.status(400).json({
-      message: 'Invalid enquiry ID'
-    });
-  }
+      const result = await enquiriesCol.deleteOne({ _id: new ObjectId(id) });
 
-  const result = await enquiriesCol.deleteOne({
-    _id: new ObjectId(id)
-  });
+      if (result.deletedCount === 0) {
+        return res.status(404).json({ message: 'Enquiry not found' });
+      }
 
-  if (result.deletedCount === 0) {
-    return res.status(404).json({
-      message: 'Enquiry not found'
-    });
-  }
-
-  return res.status(200).json({
-    message: 'Enquiry deleted successfully'
-  });
-}
-
+      return res.status(200).json({ message: 'Enquiry deleted successfully' });
+    }
 
     if (req.method === 'POST' && req.body.action === 'submit_enquiry') {
-      const { name, email, phone, eventType, eventDate, location, budget, requirements, otherDescription } = req.body;
-      
+      const {
+        name, email, phone, eventType, eventDate,
+        location, budget, requirements, otherDescription
+      } = req.body;
+
       await enquiriesCol.insertOne({
-        name, email, phone, eventType, eventDate, location, budget, requirements, otherDescription,
+        name, email, phone, eventType, eventDate,
+        location, budget, requirements, otherDescription,
         status: 'unread', createdAt: new Date()
       });
 
@@ -69,11 +63,11 @@ if (req.method === 'POST' && req.body.action === 'delete_enquiry') {
         auth: { user: MY_EMAIL, pass: MY_APP_PASSWORD }
       });
 
-      // 1. ADMIN EMAIL (Professional HTML Format)
+      // 1. ADMIN EMAIL
       const adminMailOptions = {
         from: `"Photo In Motion" <${MY_EMAIL}>`,
         to: MY_EMAIL,
-        replyTo: email, 
+        replyTo: email,
         subject: `New Booking Enquiry: ${name} - ${eventType}`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #111; color: #fff; padding: 20px; border-radius: 10px;">
@@ -92,7 +86,7 @@ if (req.method === 'POST' && req.body.action === 'delete_enquiry') {
         `
       };
 
-      // 2. USER EMAIL (Beautiful Confirmation)
+      // 2. USER EMAIL
       const userMailOptions = {
         from: `"Photo In Motion" <${MY_EMAIL}>`,
         to: email,
@@ -120,7 +114,6 @@ if (req.method === 'POST' && req.body.action === 'delete_enquiry') {
       return res.status(201).json({ message: 'Enquiry saved successfully' });
     }
 
-    // Keep the rest of your API code exactly the same...
     if (req.method === 'POST' && req.body.action === 'login') {
       const { username, password } = req.body;
       const user = await usersCol.findOne({ username });
@@ -146,7 +139,7 @@ if (req.method === 'POST' && req.body.action === 'delete_enquiry') {
 
       const mailOptions = {
         from: `"Photo In Motion" <${MY_EMAIL}>`,
-        to: user.email, 
+        to: user.email,
         subject: 'Photo In Motion - Password Reset OTP',
         text: `Hello ${user.username},\n\nYour OTP for password reset is: ${otp}\n\nThis code expires in 10 minutes.`
       };
@@ -168,17 +161,32 @@ if (req.method === 'POST' && req.body.action === 'delete_enquiry') {
       }
 
       await usersCol.updateOne(
-        { username }, 
+        { username },
         { $set: { password: newPassword }, $unset: { otp: "", otpExpires: "" } }
       );
       return res.status(200).json({ message: 'Password reset successfully' });
     }
 
+    // ========================================================================
+    // SAVE CONTENT — accepts either full content OR a partial delta.
+    // If `delta` is provided and non-empty, only those keys are written.
+    // Otherwise behaves exactly like before ($set of the full content).
+    // ========================================================================
     if (req.method === 'POST' && req.body.action === 'save_content') {
-      const { content } = req.body;
+      const { content, delta } = req.body;
+
+      const payload =
+        delta && typeof delta === 'object' && Object.keys(delta).length > 0
+          ? delta
+          : content;
+
+      if (!payload || typeof payload !== 'object') {
+        return res.status(400).json({ message: 'Missing content payload' });
+      }
+
       await db.collection('site_content').updateOne(
         { _id: 'main_site' },
-        { $set: content },
+        { $set: payload },
         { upsert: true }
       );
       return res.status(200).json({ message: 'Content saved successfully' });

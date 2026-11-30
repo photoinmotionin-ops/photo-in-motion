@@ -1,28 +1,28 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ArrowUpRight, ArrowDown, Play, Pause, Volume2, VolumeX, 
-  Star, MapPin, Sparkles, Film, Maximize2, X 
+import {
+  ArrowUpRight, ArrowDown, Play, Pause, Volume2, VolumeX,
+  Star, MapPin, Sparkles, Film, Maximize2, X
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import CinematicReveal from '../components/animations/CinematicReveal';
-import CinematicStrip from '../components/animations/CinematicStrip'; 
+import CinematicStrip from '../components/animations/CinematicStrip';
 import EventPlanner from '../components/animations/EventPlanner';
 
-const maskReveal = { 
-  hidden: { y: "100%", rotate: 2 }, 
-  visible: { y: 0, rotate: 0, transition: { duration: 0.8, ease: [0.33, 1, 0.68, 1] } } 
+const maskReveal = {
+  hidden: { y: "100%", rotate: 2 },
+  visible: { y: 0, rotate: 0, transition: { duration: 0.8, ease: [0.33, 1, 0.68, 1] } }
 };
-const fadeUp = { 
-  hidden: { opacity: 0, y: 40 }, 
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } } 
+const fadeUp = {
+  hidden: { opacity: 0, y: 40 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } }
 };
-const staggerContainer = { 
-  hidden: { opacity: 0 }, 
-  visible: { opacity: 1, transition: { staggerChildren: 0.15, delayChildren: 0.1 } } 
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.15, delayChildren: 0.1 } }
 };
 
-// --- DEFAULT FALLBACK DATA (Used if admin has not set them yet) ---
+// --- DEFAULT FALLBACK DATA ---
 const defaultFeaturedWorks = [
   { number: '01', category: 'WEDDINGS', title: 'Forever Begins', img: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85' },
   { number: '02', category: 'CELEBRATIONS', title: 'Beautiful Together', img: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85' },
@@ -124,14 +124,13 @@ const getInitialHomeContent = () => {
         testimonials: data.testimonials || defaultHomeContent.testimonials
       };
     }
-  } catch (e) {}
+  } catch (e) { }
   return defaultHomeContent;
 };
 
 export default function Home() {
   const [content, setContent] = useState(getInitialHomeContent);
 
-  // Showreel Video Player States
   const [activeReelIndex, setActiveReelIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -139,7 +138,6 @@ export default function Home() {
   const [currentTime, setCurrentTime] = useState('0:00');
   const [isCinemaMode, setIsCinemaMode] = useState(false);
 
-  // Testimonials Responsive State
   const [isMobile, setIsMobile] = useState(false);
   const [activeTestimonialGroup, setActiveTestimonialGroup] = useState(0);
   const [activeTestimonialSingle, setActiveTestimonialSingle] = useState(0);
@@ -151,26 +149,26 @@ export default function Home() {
   const activeReelsList = (content.showreels && content.showreels.length > 0) ? content.showreels : defaultShortReels;
   const activeReel = activeReelsList[activeReelIndex] || activeReelsList[0];
 
-  const activeFeaturedWorks = (content.featuredWorks && content.featuredWorks.length > 0) 
-    ? content.featuredWorks 
+  const activeFeaturedWorks = (content.featuredWorks && content.featuredWorks.length > 0)
+    ? content.featuredWorks
     : [
-        { number: '01', category: 'WEDDINGS', title: 'Forever Begins', img: content.img1 || defaultFeaturedWorks[0].img },
-        { number: '02', category: 'CELEBRATIONS', title: 'Beautiful Together', img: content.img2 || defaultFeaturedWorks[1].img },
-        { number: '03', category: 'CINEMATIC FILMS', title: 'Beyond The Frame', img: content.img3 || defaultFeaturedWorks[2].img }
-      ];
+      { number: '01', category: 'WEDDINGS', title: 'Forever Begins', img: content.img1 || defaultFeaturedWorks[0].img },
+      { number: '02', category: 'CELEBRATIONS', title: 'Beautiful Together', img: content.img2 || defaultFeaturedWorks[1].img },
+      { number: '03', category: 'CINEMATIC FILMS', title: 'Beyond The Frame', img: content.img3 || defaultFeaturedWorks[2].img }
+    ];
 
-  const activeTestimonialsList = (content.testimonials && content.testimonials.length > 0) 
-    ? content.testimonials 
+  const activeTestimonialsList = (content.testimonials && content.testimonials.length > 0)
+    ? content.testimonials
     : [
-        { name: content.testimonial1Name || 'Ananya & Rahul', rating: 5, text: content.testimonial1 || defaultTestimonials[0].text },
-        { name: content.testimonial2Name || 'Sarah & James', rating: 5, text: content.testimonial2 || defaultTestimonials[1].text },
-        { name: content.testimonial3Name || 'Priya & Arjun', rating: 5, text: content.testimonial3 || defaultTestimonials[2].text },
-        { name: content.testimonial4Name || 'Neha & Vikram', rating: 5, text: content.testimonial4 || defaultTestimonials[3].text },
-        { name: content.testimonial5Name || 'Riya & Karan', rating: 5, text: content.testimonial5 || defaultTestimonials[4].text },
-        { name: content.testimonial6Name || 'Simran & Aditya', rating: 5, text: content.testimonial6 || defaultTestimonials[5].text },
-      ];
+      { name: content.testimonial1Name || 'Ananya & Rahul', rating: 5, text: content.testimonial1 || defaultTestimonials[0].text },
+      { name: content.testimonial2Name || 'Sarah & James', rating: 5, text: content.testimonial2 || defaultTestimonials[1].text },
+      { name: content.testimonial3Name || 'Priya & Arjun', rating: 5, text: content.testimonial3 || defaultTestimonials[2].text },
+      { name: content.testimonial4Name || 'Neha & Vikram', rating: 5, text: content.testimonial4 || defaultTestimonials[3].text },
+      { name: content.testimonial5Name || 'Riya & Karan', rating: 5, text: content.testimonial5 || defaultTestimonials[4].text },
+      { name: content.testimonial6Name || 'Simran & Aditya', rating: 5, text: content.testimonial6 || defaultTestimonials[5].text },
+    ];
 
-  // Detect Mobile Screens
+  // Detect Mobile
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 900);
     checkMobile();
@@ -178,7 +176,11 @@ export default function Home() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Fetch all Admin Data from Backend & update cache
+  // ========================================================================
+  // FETCH ADMIN CONTENT
+  // FIX: use `prev.X` fallbacks instead of `null` so a partial or missing
+  // backend response never wipes fresh data that came from cache.
+  // ========================================================================
   useEffect(() => {
     fetch('/api/enquiry?action=get_content')
       .then(res => res.json())
@@ -187,21 +189,21 @@ export default function Home() {
           const data = resData.content || resData.data || resData;
           try {
             localStorage.setItem('site_content_cache', JSON.stringify(data));
-          } catch (_) {}
+          } catch (_) { }
           setContent(prev => ({
             ...prev,
             ...data,
             featuredWorks: data.featuredWorks || prev.featuredWorks,
-            stripTopWorks: data.stripTopWorks || null,
-            stripBottomWorks: data.stripBottomWorks || null,
-            orbitMoments: data.orbitMoments || null,
+            stripTopWorks: data.stripTopWorks || prev.stripTopWorks,
+            stripBottomWorks: data.stripBottomWorks || prev.stripBottomWorks,
+            orbitMoments: data.orbitMoments || prev.orbitMoments,
             showreels: data.showreels || prev.showreels,
-            viewfinderShots: data.viewfinderShots || null,
+            viewfinderShots: data.viewfinderShots || prev.viewfinderShots,
             testimonials: data.testimonials || prev.testimonials
           }));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Auto-cycle Testimonials
@@ -293,7 +295,7 @@ export default function Home() {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      
+
       {/* 1. HERO SECTION */}
       <section className="hero" id="home">
         <div className="hero-overlay" />
@@ -321,21 +323,21 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* 2. CINEMATIC FILM STRIP (KEY PROP ENSURES IMMEDIATE RE-RENDER WHEN ADMIN MODIFIES IMAGES) */}
-      <CinematicStrip 
+      {/* 2. CINEMATIC FILM STRIP */}
+      <CinematicStrip
         key={
-          (content.stripTopWorks ? content.stripTopWorks.map(w => w.img || w.title).join(';') : 'strip-top-default') +
-          '|' +
-          (content.stripBottomWorks ? content.stripBottomWorks.map(w => w.img || w.title).join(';') : 'strip-bot-default')
+          (content.stripTopWorks?.map(w => w.img || w.url).join('|') || 'top-default') +
+          '::' +
+          (content.stripBottomWorks?.map(w => w.img || w.url).join('|') || 'bot-default')
         }
-        topWorks={content.stripTopWorks} 
-        bottomWorks={content.stripBottomWorks} 
+        topWorks={content.stripTopWorks}
+        bottomWorks={content.stripBottomWorks}
       />
 
       {/* 3. 360° ORBIT APERTURE MOMENTS */}
-      <CinematicReveal 
+      <CinematicReveal
         key={content.orbitMoments ? content.orbitMoments.map(m => m.url || m.img).join(';') : 'orbit-default'}
-        moments={content.orbitMoments} 
+        moments={content.orbitMoments}
       />
 
       {/* 4. INTRODUCTION STORY */}
@@ -361,12 +363,12 @@ export default function Home() {
 
         <motion.div className="portfolio-grid" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} variants={staggerContainer}>
           {activeFeaturedWorks.map((item, idx) => (
-            <motion.article 
-              className="portfolio-card" 
-              key={item.number || idx} 
-              style={{ backgroundImage: `url("${item.img}")` }} 
-              variants={fadeUp} 
-              whileHover={{ y: -10, scale: 1.02, boxShadow: "0px 20px 40px rgba(0,0,0,0.4)" }} 
+            <motion.article
+              className="portfolio-card"
+              key={item.number || idx}
+              style={{ backgroundImage: `url("${item.img}")` }}
+              variants={fadeUp}
+              whileHover={{ y: -10, scale: 1.02, boxShadow: "0px 20px 40px rgba(0,0,0,0.4)" }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
               <span>{item.number} / {item.category}</span>
@@ -375,7 +377,7 @@ export default function Home() {
             </motion.article>
           ))}
         </motion.div>
-        
+
         <div style={{ textAlign: 'center', marginTop: '60px' }}>
           <Link to="/portfolio" className="secondary-btn" style={{ borderBottom: '1px solid var(--gold)' }}>
             View All Stories
@@ -392,20 +394,20 @@ export default function Home() {
             <div style={{ overflow: 'hidden' }}><motion.div variants={maskReveal}><span>Showreel</span></motion.div></div>
           </h2>
 
-          <motion.div 
-            variants={fadeUp} 
-            style={{ 
-              maxWidth: '1040px', 
-              margin: '0 auto', 
-              borderRadius: '20px', 
-              overflow: 'hidden', 
+          <motion.div
+            variants={fadeUp}
+            style={{
+              maxWidth: '1040px',
+              margin: '0 auto',
+              borderRadius: '20px',
+              overflow: 'hidden',
               border: '1px solid var(--border, rgba(255,255,255,0.1))',
               background: '#050505',
               boxShadow: '0 25px 60px rgba(0,0,0,0.7)',
               position: 'relative'
             }}
           >
-            <div 
+            <div
               onClick={togglePlay}
               style={{
                 position: 'relative',
@@ -437,7 +439,7 @@ export default function Home() {
 
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 50%, transparent 100%)', pointerEvents: 'none' }} />
 
-              <div 
+              <div
                 style={{
                   position: 'absolute',
                   zIndex: 10,
@@ -474,7 +476,7 @@ export default function Home() {
                 </button>
               </div>
 
-              <div 
+              <div
                 onClick={(e) => e.stopPropagation()}
                 style={{
                   position: 'absolute',
@@ -486,7 +488,7 @@ export default function Home() {
                   background: 'linear-gradient(to top, rgba(0,0,0,0.95), transparent)'
                 }}
               >
-                <div 
+                <div
                   ref={progressBarRef}
                   onClick={handleSeek}
                   style={{ width: '100%', height: '5px', background: 'rgba(255,255,255,0.2)', borderRadius: '3px', cursor: 'pointer', marginBottom: '12px', position: 'relative' }}
@@ -568,10 +570,10 @@ export default function Home() {
                       }}
                     >
                       <div style={{ position: 'relative', width: '100%', height: '80px', overflow: 'hidden' }}>
-                        <img 
-                          src={reel.poster} 
-                          alt={reel.title} 
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                        <img
+                          src={reel.poster}
+                          alt={reel.title}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                         <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.35)' }} />
                         <span style={{ position: 'absolute', top: '5px', left: '5px', background: 'rgba(0,0,0,0.7)', padding: '2px 5px', borderRadius: '4px', fontSize: '9px', color: '#fff', fontFamily: 'monospace' }}>
@@ -607,12 +609,12 @@ export default function Home() {
 
       {/* Cinema Fullscreen Modal */}
       {isCinemaMode && (
-        <div 
+        <div
           onClick={() => setIsCinemaMode(false)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.95)', zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         >
-          <div 
-            onClick={(e) => e.stopPropagation()} 
+          <div
+            onClick={(e) => e.stopPropagation()}
             style={{ width: '100%', maxWidth: '1000px', background: '#0a0a0a', border: '1px solid #333', borderRadius: '16px', overflow: 'hidden' }}
           >
             <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', background: '#000' }}>
@@ -644,8 +646,8 @@ export default function Home() {
       )}
 
       {/* 7. REAL-TIME VIEWFINDER */}
-      <EventPlanner 
-        shots={content.viewfinderShots} 
+      <EventPlanner
+        shots={content.viewfinderShots}
       />
 
       {/* 8. TESTIMONIALS */}
@@ -661,17 +663,17 @@ export default function Home() {
         {isMobile ? (
           <div style={{ position: 'relative', maxWidth: '600px', margin: '0 auto', minHeight: '280px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <AnimatePresence mode="wait">
-              <motion.div 
+              <motion.div
                 key={activeTestimonialSingle}
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -50 }}
                 transition={{ duration: 0.5, ease: "easeInOut" }}
-                style={{ 
-                  background: 'rgba(255,255,255,0.02)', 
-                  padding: '40px', 
-                  borderRadius: '16px', 
-                  border: '1px solid var(--border)', 
+                style={{
+                  background: 'rgba(255,255,255,0.02)',
+                  padding: '40px',
+                  borderRadius: '16px',
+                  border: '1px solid var(--border)',
                   textAlign: 'center',
                   width: '100%',
                   position: 'absolute'
@@ -692,7 +694,7 @@ export default function Home() {
         ) : (
           <div style={{ position: 'relative', maxWidth: '1200px', margin: '0 auto', minHeight: '300px' }}>
             <AnimatePresence mode="wait">
-              <motion.div 
+              <motion.div
                 key={activeTestimonialGroup}
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -715,7 +717,7 @@ export default function Home() {
             </AnimatePresence>
           </div>
         )}
-        
+
         <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '30px', zIndex: 10, position: 'relative' }}>
           {(isMobile ? activeTestimonialsList : Array.from({ length: Math.ceil(activeTestimonialsList.length / 3) })).map((_, index) => (
             <button
