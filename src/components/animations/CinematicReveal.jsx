@@ -1,12 +1,17 @@
-import React, { useState, useRef, useLayoutEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Aperture, X, Camera } from 'lucide-react';
+import { 
+  Aperture, 
+  Camera, 
+  Play, 
+  Pause
+} from 'lucide-react';
 import './CinematicReveal.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Default fallback moments (used only if Admin has no data yet)
 const defaultGalleryMoments = [
   {
     id: 1,
@@ -14,8 +19,8 @@ const defaultGalleryMoments = [
     title: "Forever Begins at Sacred Dusk",
     focal: "85mm • f/1.4 • ISO 100",
     desc: "Vows whispered beneath temple archways as the golden hour blesses every vow.",
-    url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90",
-    thumb: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80"
+    url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85",
+    thumb: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80"
   },
   {
     id: 2,
@@ -23,8 +28,8 @@ const defaultGalleryMoments = [
     title: "Golden Petals & Joyous Tears",
     focal: "50mm • f/1.2 • ISO 200",
     desc: "Unbridled laughter and flying marigold showers captured in slow-motion warmth.",
-    url: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1400&q=90",
-    thumb: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=500&q=80"
+    url: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85",
+    thumb: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=300&q=80"
   },
   {
     id: 3,
@@ -32,8 +37,8 @@ const defaultGalleryMoments = [
     title: "Whispers Across The Mist",
     focal: "35mm • f/1.8 • ISO 160",
     desc: "Quiet intimacy framed by serene waters, morning reflections, and timeless poetry.",
-    url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1400&q=90",
-    thumb: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80"
+    url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85",
+    thumb: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=300&q=80"
   },
   {
     id: 4,
@@ -41,8 +46,8 @@ const defaultGalleryMoments = [
     title: "The Euphoria of Royal Baraat",
     focal: "24mm • f/2.0 • ISO 400",
     desc: "High energy, celebratory drums, and kaleidoscopic colors frozen at peak motion.",
-    url: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=90",
-    thumb: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=500&q=80"
+    url: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85",
+    thumb: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=300&q=80"
   },
   {
     id: 5,
@@ -50,8 +55,8 @@ const defaultGalleryMoments = [
     title: "First Dance Under Chandeliers",
     focal: "105mm • f/2.8 • ISO 800",
     desc: "Chandelier glints, velvet suits, and the quiet universe of two lovers dancing alone.",
-    url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=1400&q=90",
-    thumb: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=500&q=80"
+    url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=1200&q=85",
+    thumb: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=300&q=80"
   },
   {
     id: 6,
@@ -59,12 +64,13 @@ const defaultGalleryMoments = [
     title: "Elegance in The Mirror",
     focal: "85mm • f/1.4 • ISO 100",
     desc: "The bridal veil catching soft natural window light in profound stillness.",
-    url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=90",
-    thumb: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=500&q=80"
+    url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85",
+    thumb: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=300&q=80"
   }
 ];
 
 export default function CinematicReveal({ moments }) {
+  // Normalize data coming from Admin
   const galleryMoments = (moments && Array.isArray(moments) && moments.length > 0)
     ? moments.map((m, i) => ({
         id: m.id || i + 1,
@@ -77,45 +83,74 @@ export default function CinematicReveal({ moments }) {
       }))
     : defaultGalleryMoments;
 
-  const [activeId, setActiveId] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isShutterActive, setIsShutterActive] = useState(false);
+  const [isOrbitPaused, setIsOrbitPaused] = useState(false);
+
   const containerRef = useRef(null);
-  const cardsRef = useRef([]);
+  const orbitalStageRef = useRef(null);
+  const centerPortalRef = useRef(null);
+  const detailsRef = useRef(null);
 
-  const activeMoment = galleryMoments.find(m => m.id === activeId);
+  // Auto-cycle every 5 seconds
+  useEffect(() => {
+    if (isOrbitPaused) return;
+    const interval = setInterval(() => {
+      triggerFrameChange((activeIndex + 1) % galleryMoments.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [activeIndex, isOrbitPaused, galleryMoments.length]);
 
-  // Entrance animation
+  // Shutter transition
+  const triggerFrameChange = (nextIndex) => {
+    if (nextIndex === activeIndex) return;
+    setIsShutterActive(true);
+    setTimeout(() => {
+      setActiveIndex(nextIndex);
+      setIsShutterActive(false);
+    }, 360);
+  };
+
+  // GSAP entrance animation
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(cardsRef.current,
-        { 
-          y: 80, 
-          opacity: 0,
-          rotateX: 12,
-          scale: 0.92
-        },
-        {
-          y: 0,
-          opacity: 1,
-          rotateX: 0,
-          scale: 1,
-          duration: 1.1,
-          stagger: 0.09,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 75%",
-            toggleActions: "play none none reverse"
-          }
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 75%",
+          end: "bottom 25%",
+          toggleActions: "play none none reverse"
         }
+      });
+
+      tl.fromTo(
+        centerPortalRef.current,
+        { scale: 0.7, opacity: 0, rotate: -40 },
+        { scale: 1, opacity: 1, rotate: 0, duration: 1.3, ease: "power3.out" }
+      )
+      .fromTo(
+        ".surrounding-satellite-node",
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.9, stagger: 0.1, ease: "back.out(1.4)" },
+        "-=0.8"
+      )
+      .fromTo(
+        detailsRef.current,
+        { y: 35, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" },
+        "-=0.5"
       );
     }, containerRef);
 
     return () => ctx.revert();
   }, []);
 
+  const activeMoment = galleryMoments[activeIndex] || galleryMoments[0];
+
   return (
     <section className="cinematic-reveal-container" ref={containerRef}>
-      {/* Atmosphere */}
+      
+      {/* Background Atmosphere */}
       <div className="cinematic-ambient-radial" />
       <div className="cinematic-film-noise" />
       <div className="cinematic-grid-vignette" />
@@ -123,119 +158,169 @@ export default function CinematicReveal({ moments }) {
       {/* Header */}
       <div className="reveal-header text-center">
         <div className="reveal-badge-pill">
-          <Aperture className="w-3.5 h-3.5 text-gold" />
-          <span>CINEMATIC ARCHIVE</span>
+          <Aperture className="w-3.5 h-3.5 text-gold animate-spin-slow" />
+          <span>360° CINEMATIC ORBIT</span>
         </div>
         <h2 className="reveal-main-heading">
-          Frames in <span>Motion</span>
+          Constellation of <span>Timeless Moments</span>
         </h2>
         <p className="reveal-sub-heading">
-          Click any frame to expand it into a full cinematic view.
+          Click any surrounding frame or let the lens orbit automatically through our archive.
         </p>
       </div>
 
-      {/* Cards Grid */}
-      <div className="cinematic-cards-grid">
-        {galleryMoments.map((moment, index) => (
-          <motion.div
-            key={moment.id}
-            ref={el => cardsRef.current[index] = el}
-            className={`cinematic-card ${activeId === moment.id ? 'is-active' : ''} ${activeId && activeId !== moment.id ? 'is-dimmed' : ''}`}
-            onClick={() => setActiveId(moment.id)}
-            whileHover={activeId ? {} : { y: -12, scale: 1.03 }}
-            transition={{ type: "spring", stiffness: 300, damping: 22 }}
-          >
-            <div className="card-inner">
-              <img src={moment.thumb} alt={moment.title} />
-              <div className="card-overlay">
-                <span className="card-tag">{moment.tag}</span>
-                <h4>{moment.title}</h4>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      {/* MAIN ORBITAL STAGE */}
+      <div 
+        className="cinematic-stage-wrap" 
+        ref={orbitalStageRef}
+        onMouseEnter={() => setIsOrbitPaused(true)}
+        onMouseLeave={() => setIsOrbitPaused(false)}
+      >
+        <div className="orbital-glowing-backdrop" />
+        <div className="orbit-track-ring outer-ring" />
+        <div className="orbit-track-ring middle-ring" />
+        <div className="orbit-track-ring inner-ring" />
 
-      {/* Expanded View (Pop-up + Flip + Zoom) */}
-      <AnimatePresence>
-        {activeMoment && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              className="cinematic-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4 }}
-              onClick={() => setActiveId(null)}
+        {/* Rotating satellites */}
+        <div className={`orbiting-constellation-plane ${isOrbitPaused ? 'orbit-paused' : ''}`}>
+          {galleryMoments.map((moment, index) => {
+            const isActive = index === activeIndex;
+            const angleDeg = index * (360 / galleryMoments.length);
+
+            return (
+              <div
+                key={moment.id}
+                className={`surrounding-satellite-node ${isActive ? 'satellite-active' : ''}`}
+                style={{
+                  transform: `rotate(${angleDeg}deg) translateY(-210px)`
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  triggerFrameChange(index);
+                }}
+              >
+                <div className={`satellite-inner-upright ${isOrbitPaused ? 'orbit-paused' : ''}`}>
+                  <div className="satellite-img-card">
+                    <img src={moment.thumb} alt={moment.title} className="satellite-img" />
+                    
+                    {isActive && (
+                      <div className="satellite-active-beacon">
+                        <span className="beacon-ping" />
+                        <span className="beacon-core" />
+                      </div>
+                    )}
+
+                    <div className="satellite-mini-tag">
+                      <span>{moment.tag?.split(" ")[0] || ''}</span>
+                    </div>
+                  </div>
+
+                  {isActive && <div className="satellite-laser-beam" />}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* CENTER LENS */}
+        <div 
+          className="center-master-lens" 
+          ref={centerPortalRef}
+          onClick={() => triggerFrameChange((activeIndex + 1) % galleryMoments.length)}
+          title="Click to advance frame"
+        >
+          <div className="lens-tech-dial always-spin-cw">
+            <svg viewBox="0 0 360 360" className="lens-svg-track">
+              <defs>
+                <path
+                  id="techDialPath"
+                  d="M 180, 180 m -155, 0 a 155,155 0 1,1 310,0 a 155,155 0 1,1 -310,0"
+                />
+              </defs>
+              <circle cx="180" cy="180" r="170" className="lens-svg-dashed" />
+              <circle cx="180" cy="180" r="150" className="lens-svg-solid" />
+              <text className="lens-svg-text">
+                <textPath href="#techDialPath" startOffset="0%">
+                  • 24MM • 35MM • 50MM • 85MM • 105MM • F/1.2 • CINEMATIC 4K • RAW • 120FPS • ISO 100 •
+                </textPath>
+              </text>
+            </svg>
+          </div>
+
+          <div className="center-bezel-ring" />
+          <div className="center-curved-reflection" />
+
+          <div className="center-image-portal">
+            <img
+              key={activeMoment.id}
+              src={activeMoment.url}
+              alt={activeMoment.title}
+              className="center-active-photo kenburns-motion"
             />
 
-            {/* Expanded Card */}
-            <motion.div
-              className="cinematic-expanded"
-              initial={{ 
-                opacity: 0, 
-                scale: 0.7, 
-                rotateY: 70,
-                y: 60
-              }}
-              animate={{ 
-                opacity: 1, 
-                scale: 1, 
-                rotateY: 0,
-                y: 0
-              }}
-              exit={{ 
-                opacity: 0, 
-                scale: 0.75, 
-                rotateY: -50,
-                y: 40
-              }}
-              transition={{ 
-                type: "spring", 
-                stiffness: 180, 
-                damping: 22,
-                mass: 0.9
-              }}
-            >
-              <button 
-                className="expanded-close"
-                onClick={() => setActiveId(null)}
+            <div className={`aperture-shutter-overlay ${isShutterActive ? 'shutter-active' : ''}`}>
+              <div className="shutter-iris iris-top" />
+              <div className="shutter-iris iris-bottom" />
+              <div className="shutter-strobe" />
+            </div>
+
+            <div className="center-lens-floating-pill">
+              <Camera className="w-3 h-3 text-gold" />
+              <span>{activeMoment.focal}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* META PANEL */}
+      <div className="reveal-meta-panel" ref={detailsRef}>
+        <div className="orbit-controls-bar">
+          <button
+            type="button"
+            onClick={() => setIsOrbitPaused(!isOrbitPaused)}
+            className="orbit-pause-toggle-btn"
+          >
+            {isOrbitPaused ? (
+              <>
+                <Play className="w-3.5 h-3.5 text-gold" />
+                <span>Resume Orbit Rotation</span>
+              </>
+            ) : (
+              <>
+                <Pause className="w-3.5 h-3.5 text-gold" />
+                <span>Pause Orbit on Hover</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="meta-category-row">
+          <span className="meta-category-badge">{activeMoment.tag}</span>
+          <span className="meta-index-ticker">
+            0{activeIndex + 1} <span className="text-white/30">/</span> 0{galleryMoments.length}
+          </span>
+        </div>
+
+        <h3 className="meta-story-title">{activeMoment.title}</h3>
+        <p className="meta-story-description">{activeMoment.desc}</p>
+
+        <div className="meta-thumbnails-strip">
+          {galleryMoments.map((item, idx) => {
+            const isSelected = idx === activeIndex;
+            return (
+              <button
+                key={item.id}
+                onClick={() => triggerFrameChange(idx)}
+                className={`thumb-nav-pill ${isSelected ? 'thumb-nav-active' : ''}`}
+                title={item.title}
               >
-                <X size={20} />
+                <img src={item.thumb} alt={item.tag} className="thumb-nav-img" />
+                <span className="thumb-nav-index">{idx + 1}</span>
               </button>
-
-              <div className="expanded-image-wrap">
-                <motion.img
-                  src={activeMoment.url}
-                  alt={activeMoment.title}
-                  initial={{ scale: 1.15 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 1.1, ease: [0.25, 1, 0.5, 1] }}
-                />
-                <div className="expanded-vignette" />
-              </div>
-
-              <motion.div 
-                className="expanded-content"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25, duration: 0.6 }}
-              >
-                <div className="expanded-meta">
-                  <span className="expanded-tag">{activeMoment.tag}</span>
-                  <span className="expanded-focal">
-                    <Camera size={13} />
-                    {activeMoment.focal}
-                  </span>
-                </div>
-                <h3>{activeMoment.title}</h3>
-                <p>{activeMoment.desc}</p>
-              </motion.div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }
