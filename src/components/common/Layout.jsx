@@ -1,6 +1,6 @@
 import './../../App.css'
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import ContactModal from './ContactModal'
@@ -40,38 +40,72 @@ export default function Layout({ children }) {
       .catch(() => {})
   }, [])
 
+  // Close mobile menu when route changes
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [location.pathname])
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <ContactModal isOpen={contactModalOpen} onClose={() => setContactModalOpen(false)} config={siteConfig} />
+      <ContactModal 
+        isOpen={contactModalOpen} 
+        onClose={() => setContactModalOpen(false)} 
+        config={siteConfig} 
+      />
       <EnquiryForm isOpen={enquiryOpen} onClose={() => setEnquiryOpen(false)} />
       
       {/* Floating Action Controls */}
       <WhatsAppButton config={siteConfig} />
       <FollowUsButton config={siteConfig} />
 
-      {/* NAVBAR */}
-      <motion.nav className="navbar" initial={{ y: -100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease: "easeOut" }}>
+      {/* ===================== NAVBAR ===================== */}
+      <motion.nav 
+        className="navbar" 
+        initial={{ y: -100, opacity: 0 }} 
+        animate={{ y: 0, opacity: 1 }} 
+        transition={{ duration: 1, ease: "easeOut" }}
+      >
         <div className="navbar-inner">
-          <Link to="/" className="logo" onClick={() => setMenuOpen(false)}>PHOTO <span>IN</span> MOTION</Link>
           
+          {/* Logo */}
+          <Link to="/" className="logo" onClick={() => setMenuOpen(false)}>
+            PHOTO <span>IN</span> MOTION
+          </Link>
+          
+          {/* Desktop Navigation Links */}
           <div className={`nav-links ${menuOpen ? 'active' : ''}`}>
             {navigation.map((item) => (
               <Link 
                 key={item.label} 
                 to={item.link} 
                 onClick={() => setMenuOpen(false)}
-                style={{ color: location.pathname === item.link ? 'var(--gold)' : 'inherit' }}
+                style={{ 
+                  color: location.pathname === item.link ? 'var(--gold)' : 'inherit' 
+                }}
               >
                 {item.label}
               </Link>
             ))}
+
+            {/* ====== MOBILE ONLY: Let's Talk Button ====== */}
+            <button
+              className="mobile-lets-talk"
+              onClick={() => {
+                setMenuOpen(false)
+                setContactModalOpen(true)
+              }}
+            >
+              Let's Talk <ArrowUpRight size={16} />
+            </button>
           </div>
 
+          {/* Right Side Actions */}
           <div className="nav-actions">
-            {/* HOVER FIX: Stays illuminated in luxury gold and never blacks out */}
+            
+            {/* Desktop Let's Talk Button */}
             <motion.button 
               onClick={() => setContactModalOpen(true)} 
-              className="nav-cta"
+              className="nav-cta desktop-only"
               whileHover={{ 
                 scale: 1.05, 
                 backgroundColor: 'var(--gold, #c6a46b)', 
@@ -79,26 +113,17 @@ export default function Layout({ children }) {
                 boxShadow: '0 0 20px rgba(198, 164, 107, 0.45)'
               }}
               whileTap={{ scale: 0.95 }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '9px 20px',
-                borderRadius: '30px',
-                background: 'rgba(198, 164, 107, 0.1)',
-                border: '1px solid var(--gold, #c6a46b)',
-                color: 'var(--gold, #c6a46b)',
-                fontWeight: 600,
-                fontSize: '12px',
-                letterSpacing: '1px',
-                textTransform: 'uppercase',
-                cursor: 'pointer'
-              }}
             >
               Let's Talk <ArrowUpRight size={16} />
             </motion.button>
-            <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>
-              {menuOpen ? <X size={25} /> : <Menu size={25} />}
+
+            {/* Mobile Hamburger */}
+            <button 
+              className="mobile-menu" 
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </div>
@@ -117,7 +142,18 @@ export default function Layout({ children }) {
           <Link to="/story">Our Story</Link>
           <Link to="/portfolio">Portfolio</Link>
           <Link to="/services">Services</Link>
-          <button onClick={() => setContactModalOpen(true)} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: 'inherit' }}>Contact</button>
+          <button 
+            onClick={() => setContactModalOpen(true)} 
+            style={{ 
+              background: 'none', 
+              border: 'none', 
+              color: 'inherit', 
+              cursor: 'pointer', 
+              fontSize: 'inherit' 
+            }}
+          >
+            Contact
+          </button>
         </div>
         <span>© {new Date().getFullYear()} Photo In Motion. All rights reserved.</span>
       </footer>
