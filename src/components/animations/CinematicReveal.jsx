@@ -5,13 +5,14 @@ import {
   Aperture, 
   Camera, 
   Play, 
-  Pause
+  Pause,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import './CinematicReveal.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Default fallback moments (used only if Admin has no data yet)
 const defaultGalleryMoments = [
   {
     id: 1,
@@ -19,8 +20,8 @@ const defaultGalleryMoments = [
     title: "Forever Begins at Sacred Dusk",
     focal: "85mm • f/1.4 • ISO 100",
     desc: "Vows whispered beneath temple archways as the golden hour blesses every vow.",
-    url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85",
-    thumb: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80"
+    url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85",
+    thumb: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400&q=80"
   },
   {
     id: 2,
@@ -28,8 +29,8 @@ const defaultGalleryMoments = [
     title: "Golden Petals & Joyous Tears",
     focal: "50mm • f/1.2 • ISO 200",
     desc: "Unbridled laughter and flying marigold showers captured in slow-motion warmth.",
-    url: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85",
-    thumb: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=300&q=80"
+    url: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1400&q=85",
+    thumb: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=400&q=80"
   },
   {
     id: 3,
@@ -37,8 +38,8 @@ const defaultGalleryMoments = [
     title: "Whispers Across The Mist",
     focal: "35mm • f/1.8 • ISO 160",
     desc: "Quiet intimacy framed by serene waters, morning reflections, and timeless poetry.",
-    url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85",
-    thumb: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=300&q=80"
+    url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1400&q=85",
+    thumb: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=400&q=80"
   },
   {
     id: 4,
@@ -46,8 +47,8 @@ const defaultGalleryMoments = [
     title: "The Euphoria of Royal Baraat",
     focal: "24mm • f/2.0 • ISO 400",
     desc: "High energy, celebratory drums, and kaleidoscopic colors frozen at peak motion.",
-    url: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85",
-    thumb: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=300&q=80"
+    url: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85",
+    thumb: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=400&q=80"
   },
   {
     id: 5,
@@ -55,8 +56,8 @@ const defaultGalleryMoments = [
     title: "First Dance Under Chandeliers",
     focal: "105mm • f/2.8 • ISO 800",
     desc: "Chandelier glints, velvet suits, and the quiet universe of two lovers dancing alone.",
-    url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=1200&q=85",
-    thumb: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=300&q=80"
+    url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=1400&q=85",
+    thumb: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=400&q=80"
   },
   {
     id: 6,
@@ -64,13 +65,12 @@ const defaultGalleryMoments = [
     title: "Elegance in The Mirror",
     focal: "85mm • f/1.4 • ISO 100",
     desc: "The bridal veil catching soft natural window light in profound stillness.",
-    url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85",
-    thumb: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=300&q=80"
+    url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=85",
+    thumb: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=400&q=80"
   }
 ];
 
 export default function CinematicReveal({ moments }) {
-  // Normalize data coming from Admin
   const galleryMoments = (moments && Array.isArray(moments) && moments.length > 0)
     ? moments.map((m, i) => ({
         id: m.id || i + 1,
@@ -84,73 +84,88 @@ export default function CinematicReveal({ moments }) {
     : defaultGalleryMoments;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isShutterActive, setIsShutterActive] = useState(false);
-  const [isOrbitPaused, setIsOrbitPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   const containerRef = useRef(null);
-  const orbitalStageRef = useRef(null);
-  const centerPortalRef = useRef(null);
+  const stageRef = useRef(null);
   const detailsRef = useRef(null);
 
-  // Auto-cycle every 5 seconds
+  // Auto advance
   useEffect(() => {
-    if (isOrbitPaused) return;
-    const interval = setInterval(() => {
-      triggerFrameChange((activeIndex + 1) % galleryMoments.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [activeIndex, isOrbitPaused, galleryMoments.length]);
+    if (isPaused || isTransitioning) return;
+    const timer = setInterval(() => {
+      goTo((activeIndex + 1) % galleryMoments.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [activeIndex, isPaused, isTransitioning, galleryMoments.length]);
 
-  // Shutter transition
-  const triggerFrameChange = (nextIndex) => {
-    if (nextIndex === activeIndex) return;
-    setIsShutterActive(true);
-    setTimeout(() => {
-      setActiveIndex(nextIndex);
-      setIsShutterActive(false);
-    }, 360);
+  const goTo = (index) => {
+    if (index === activeIndex || isTransitioning) return;
+    setIsTransitioning(true);
+    
+    // Simple fade transition
+    gsap.to('.active-slide-image', {
+      opacity: 0,
+      scale: 1.05,
+      duration: 0.45,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        setActiveIndex(index);
+        gsap.fromTo('.active-slide-image',
+          { opacity: 0, scale: 1.08 },
+          { opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out' }
+        );
+        setTimeout(() => setIsTransitioning(false), 200);
+      }
+    });
   };
 
-  // GSAP entrance animation
+  // Entrance animation
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 75%",
-          end: "bottom 25%",
-          toggleActions: "play none none reverse"
+      gsap.fromTo(stageRef.current,
+        { opacity: 0, y: 60 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1.2,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: 'top 75%',
+            toggleActions: 'play none none reverse'
+          }
         }
-      });
+      );
 
-      tl.fromTo(
-        centerPortalRef.current,
-        { scale: 0.7, opacity: 0, rotate: -40 },
-        { scale: 1, opacity: 1, rotate: 0, duration: 1.3, ease: "power3.out" }
-      )
-      .fromTo(
-        ".surrounding-satellite-node",
-        { scale: 0, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.9, stagger: 0.1, ease: "back.out(1.4)" },
-        "-=0.8"
-      )
-      .fromTo(
-        detailsRef.current,
-        { y: 35, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" },
-        "-=0.5"
+      gsap.fromTo(detailsRef.current,
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          delay: 0.3,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: 'top 70%',
+            toggleActions: 'play none none reverse'
+          }
+        }
       );
     }, containerRef);
 
     return () => ctx.revert();
   }, []);
 
-  const activeMoment = galleryMoments[activeIndex] || galleryMoments[0];
+  const active = galleryMoments[activeIndex] || galleryMoments[0];
+  const prevIndex = (activeIndex - 1 + galleryMoments.length) % galleryMoments.length;
+  const nextIndex = (activeIndex + 1) % galleryMoments.length;
 
   return (
     <section className="cinematic-reveal-container" ref={containerRef}>
-      
-      {/* Background Atmosphere */}
+      {/* Atmosphere */}
       <div className="cinematic-ambient-radial" />
       <div className="cinematic-film-noise" />
       <div className="cinematic-grid-vignette" />
@@ -158,167 +173,134 @@ export default function CinematicReveal({ moments }) {
       {/* Header */}
       <div className="reveal-header text-center">
         <div className="reveal-badge-pill">
-          <Aperture className="w-3.5 h-3.5 text-gold animate-spin-slow" />
-          <span>360° CINEMATIC ORBIT</span>
+          <Aperture className="w-3.5 h-3.5 text-gold" />
+          <span>CINEMATIC MOMENTS</span>
         </div>
         <h2 className="reveal-main-heading">
-          Constellation of <span>Timeless Moments</span>
+          Frames That <span>Live Forever</span>
         </h2>
         <p className="reveal-sub-heading">
-          Click any surrounding frame or let the lens orbit automatically through our archive.
+          A curated selection of our most evocative frames — each one a story in light and emotion.
         </p>
       </div>
 
-      {/* MAIN ORBITAL STAGE */}
+      {/* MAIN STAGE */}
       <div 
-        className="cinematic-stage-wrap" 
-        ref={orbitalStageRef}
-        onMouseEnter={() => setIsOrbitPaused(true)}
-        onMouseLeave={() => setIsOrbitPaused(false)}
+        className="cinematic-stage-wrap new-coverflow"
+        ref={stageRef}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
       >
-        <div className="orbital-glowing-backdrop" />
-        <div className="orbit-track-ring outer-ring" />
-        <div className="orbit-track-ring middle-ring" />
-        <div className="orbit-track-ring inner-ring" />
-
-        {/* Rotating satellites */}
-        <div className={`orbiting-constellation-plane ${isOrbitPaused ? 'orbit-paused' : ''}`}>
-          {galleryMoments.map((moment, index) => {
-            const isActive = index === activeIndex;
-            const angleDeg = index * (360 / galleryMoments.length);
-
-            return (
-              <div
-                key={moment.id}
-                className={`surrounding-satellite-node ${isActive ? 'satellite-active' : ''}`}
-                style={{
-                  transform: `rotate(${angleDeg}deg) translateY(-210px)`
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  triggerFrameChange(index);
-                }}
-              >
-                <div className={`satellite-inner-upright ${isOrbitPaused ? 'orbit-paused' : ''}`}>
-                  <div className="satellite-img-card">
-                    <img src={moment.thumb} alt={moment.title} className="satellite-img" />
-                    
-                    {isActive && (
-                      <div className="satellite-active-beacon">
-                        <span className="beacon-ping" />
-                        <span className="beacon-core" />
-                      </div>
-                    )}
-
-                    <div className="satellite-mini-tag">
-                      <span>{moment.tag?.split(" ")[0] || ''}</span>
-                    </div>
-                  </div>
-
-                  {isActive && <div className="satellite-laser-beam" />}
-                </div>
-              </div>
-            );
-          })}
+        {/* Side Previews */}
+        <div 
+          className="side-preview side-preview-left"
+          onClick={() => goTo(prevIndex)}
+        >
+          <img src={galleryMoments[prevIndex].thumb} alt="" />
+          <div className="side-preview-overlay" />
         </div>
 
-        {/* CENTER LENS */}
         <div 
-          className="center-master-lens" 
-          ref={centerPortalRef}
-          onClick={() => triggerFrameChange((activeIndex + 1) % galleryMoments.length)}
-          title="Click to advance frame"
+          className="side-preview side-preview-right"
+          onClick={() => goTo(nextIndex)}
         >
-          <div className="lens-tech-dial always-spin-cw">
-            <svg viewBox="0 0 360 360" className="lens-svg-track">
-              <defs>
-                <path
-                  id="techDialPath"
-                  d="M 180, 180 m -155, 0 a 155,155 0 1,1 310,0 a 155,155 0 1,1 -310,0"
-                />
-              </defs>
-              <circle cx="180" cy="180" r="170" className="lens-svg-dashed" />
-              <circle cx="180" cy="180" r="150" className="lens-svg-solid" />
-              <text className="lens-svg-text">
-                <textPath href="#techDialPath" startOffset="0%">
-                  • 24MM • 35MM • 50MM • 85MM • 105MM • F/1.2 • CINEMATIC 4K • RAW • 120FPS • ISO 100 •
-                </textPath>
-              </text>
-            </svg>
-          </div>
+          <img src={galleryMoments[nextIndex].thumb} alt="" />
+          <div className="side-preview-overlay" />
+        </div>
 
-          <div className="center-bezel-ring" />
-          <div className="center-curved-reflection" />
-
-          <div className="center-image-portal">
+        {/* Main Active Image */}
+        <div className="main-slide-frame">
+          <div className="main-slide-inner">
             <img
-              key={activeMoment.id}
-              src={activeMoment.url}
-              alt={activeMoment.title}
-              className="center-active-photo kenburns-motion"
+              key={active.id}
+              src={active.url}
+              alt={active.title}
+              className="active-slide-image"
             />
-
-            <div className={`aperture-shutter-overlay ${isShutterActive ? 'shutter-active' : ''}`}>
-              <div className="shutter-iris iris-top" />
-              <div className="shutter-iris iris-bottom" />
-              <div className="shutter-strobe" />
-            </div>
-
-            <div className="center-lens-floating-pill">
-              <Camera className="w-3 h-3 text-gold" />
-              <span>{activeMoment.focal}</span>
-            </div>
+            
+            {/* Subtle film overlay */}
+            <div className="film-grain-overlay" />
+            
+            {/* Corner accents */}
+            <div className="frame-corner top-left" />
+            <div className="frame-corner top-right" />
+            <div className="frame-corner bottom-left" />
+            <div className="frame-corner bottom-right" />
           </div>
+
+          {/* Navigation Arrows */}
+          <button 
+            className="nav-arrow nav-arrow-left"
+            onClick={() => goTo(prevIndex)}
+            aria-label="Previous"
+          >
+            <ChevronLeft size={22} />
+          </button>
+          <button 
+            className="nav-arrow nav-arrow-right"
+            onClick={() => goTo(nextIndex)}
+            aria-label="Next"
+          >
+            <ChevronRight size={22} />
+          </button>
         </div>
       </div>
 
-      {/* META PANEL */}
+      {/* META + CONTROLS */}
       <div className="reveal-meta-panel" ref={detailsRef}>
-        <div className="orbit-controls-bar">
+        <div className="meta-top-row">
+          <div className="meta-category-row">
+            <span className="meta-category-badge">{active.tag}</span>
+            <span className="meta-focal">{active.focal}</span>
+          </div>
+
           <button
             type="button"
-            onClick={() => setIsOrbitPaused(!isOrbitPaused)}
+            onClick={() => setIsPaused(!isPaused)}
             className="orbit-pause-toggle-btn"
           >
-            {isOrbitPaused ? (
+            {isPaused ? (
               <>
                 <Play className="w-3.5 h-3.5 text-gold" />
-                <span>Resume Orbit Rotation</span>
+                <span>Resume</span>
               </>
             ) : (
               <>
                 <Pause className="w-3.5 h-3.5 text-gold" />
-                <span>Pause Orbit on Hover</span>
+                <span>Pause</span>
               </>
             )}
           </button>
         </div>
 
-        <div className="meta-category-row">
-          <span className="meta-category-badge">{activeMoment.tag}</span>
+        <h3 className="meta-story-title">{active.title}</h3>
+        <p className="meta-story-description">{active.desc}</p>
+
+        {/* Progress + Counter */}
+        <div className="progress-and-counter">
+          <div className="progress-track">
+            <div 
+              className="progress-fill"
+              style={{ width: `${((activeIndex + 1) / galleryMoments.length) * 100}%` }}
+            />
+          </div>
           <span className="meta-index-ticker">
-            0{activeIndex + 1} <span className="text-white/30">/</span> 0{galleryMoments.length}
+            {String(activeIndex + 1).padStart(2, '0')} / {String(galleryMoments.length).padStart(2, '0')}
           </span>
         </div>
 
-        <h3 className="meta-story-title">{activeMoment.title}</h3>
-        <p className="meta-story-description">{activeMoment.desc}</p>
-
+        {/* Thumbnail Strip */}
         <div className="meta-thumbnails-strip">
-          {galleryMoments.map((item, idx) => {
-            const isSelected = idx === activeIndex;
-            return (
-              <button
-                key={item.id}
-                onClick={() => triggerFrameChange(idx)}
-                className={`thumb-nav-pill ${isSelected ? 'thumb-nav-active' : ''}`}
-                title={item.title}
-              >
-                <img src={item.thumb} alt={item.tag} className="thumb-nav-img" />
-                <span className="thumb-nav-index">{idx + 1}</span>
-              </button>
-            );
-          })}
+          {galleryMoments.map((item, idx) => (
+            <button
+              key={item.id}
+              onClick={() => goTo(idx)}
+              className={`thumb-nav-pill ${idx === activeIndex ? 'thumb-nav-active' : ''}`}
+              title={item.title}
+            >
+              <img src={item.thumb} alt={item.tag} className="thumb-nav-img" />
+            </button>
+          ))}
         </div>
       </div>
     </section>
