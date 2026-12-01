@@ -390,93 +390,93 @@ export default function AdminChange() {
   // };
 
   // ===== IMPROVED CHANGE DETECTION =====
-const detectChanges = () => {
-  const changes = [];
+  const detectChanges = () => {
+    const changes = [];
 
-  const deepEqual = (a, b) => {
-    if (a === b) return true;
-    if (a == null || b == null) return a === b;
-    if (typeof a !== typeof b) return false;
+    const deepEqual = (a, b) => {
+      if (a === b) return true;
+      if (a == null || b == null) return a === b;
+      if (typeof a !== typeof b) return false;
 
-    if (Array.isArray(a) && Array.isArray(b)) {
-      if (a.length !== b.length) return false;
-      return a.every((item, i) => deepEqual(item, b[i]));
-    }
+      if (Array.isArray(a) && Array.isArray(b)) {
+        if (a.length !== b.length) return false;
+        return a.every((item, i) => deepEqual(item, b[i]));
+      }
 
-    if (typeof a === 'object') {
-      const keysA = Object.keys(a);
-      const keysB = Object.keys(b);
-      if (keysA.length !== keysB.length) return false;
-      return keysA.every(key => deepEqual(a[key], b[key]));
-    }
+      if (typeof a === 'object') {
+        const keysA = Object.keys(a);
+        const keysB = Object.keys(b);
+        if (keysA.length !== keysB.length) return false;
+        return keysA.every(key => deepEqual(a[key], b[key]));
+      }
 
-    return false;
-  };
+      return false;
+    };
 
-  const walk = (curr, orig, path = '') => {
-    if (Array.isArray(curr) && Array.isArray(orig)) {
-      const maxLen = Math.max(curr.length, orig.length);
-      for (let i = 0; i < maxLen; i++) {
-        const c = curr[i];
-        const o = orig[i];
-        if (!deepEqual(c, o)) {
-          if (typeof c === 'object' && c !== null) {
-            const allKeys = new Set([
-              ...Object.keys(c || {}),
-              ...Object.keys(o || {})
-            ]);
-            allKeys.forEach(key => {
-              if (!deepEqual(c?.[key], o?.[key])) {
-                changes.push({
-                  path: `${path}[${i}].${key}`,
-                  field: key,
-                  oldValue: o?.[key] ?? 'N/A',
-                  newValue: c?.[key] ?? 'N/A',
-                  arrayIndex: i,
-                  arrayName: path.split('.').pop() || path
-                });
-              }
-            });
-          } else {
-            changes.push({
-              path: `${path}[${i}]`,
-              field: path.split('.').pop() || 'item',
-              oldValue: o ?? 'N/A',
-              newValue: c ?? 'N/A',
-              arrayIndex: i
-            });
+    const walk = (curr, orig, path = '') => {
+      if (Array.isArray(curr) && Array.isArray(orig)) {
+        const maxLen = Math.max(curr.length, orig.length);
+        for (let i = 0; i < maxLen; i++) {
+          const c = curr[i];
+          const o = orig[i];
+          if (!deepEqual(c, o)) {
+            if (typeof c === 'object' && c !== null) {
+              const allKeys = new Set([
+                ...Object.keys(c || {}),
+                ...Object.keys(o || {})
+              ]);
+              allKeys.forEach(key => {
+                if (!deepEqual(c?.[key], o?.[key])) {
+                  changes.push({
+                    path: `${path}[${i}].${key}`,
+                    field: key,
+                    oldValue: o?.[key] ?? 'N/A',
+                    newValue: c?.[key] ?? 'N/A',
+                    arrayIndex: i,
+                    arrayName: path.split('.').pop() || path
+                  });
+                }
+              });
+            } else {
+              changes.push({
+                path: `${path}[${i}]`,
+                field: path.split('.').pop() || 'item',
+                oldValue: o ?? 'N/A',
+                newValue: c ?? 'N/A',
+                arrayIndex: i
+              });
+            }
           }
         }
+        return;
       }
-      return;
-    }
 
-    if (typeof curr === 'object' && curr !== null && !Array.isArray(curr)) {
-      const allKeys = new Set([
-        ...Object.keys(curr),
-        ...Object.keys(orig || {})
-      ]);
-      allKeys.forEach(key => {
-        const newPath = path ? `${path}.${key}` : key;
-        walk(curr[key], (orig || {})[key], newPath);
-      });
-      return;
-    }
+      if (typeof curr === 'object' && curr !== null && !Array.isArray(curr)) {
+        const allKeys = new Set([
+          ...Object.keys(curr),
+          ...Object.keys(orig || {})
+        ]);
+        allKeys.forEach(key => {
+          const newPath = path ? `${path}.${key}` : key;
+          walk(curr[key], (orig || {})[key], newPath);
+        });
+        return;
+      }
 
-    if (!deepEqual(curr, orig)) {
-      changes.push({
-        path,
-        field: path.split('.').pop() || path,
-        oldValue: orig ?? 'N/A',
-        newValue: curr,
-        isSingle: true
-      });
-    }
+      if (!deepEqual(curr, orig)) {
+        changes.push({
+          path,
+          field: path.split('.').pop() || path,
+          oldValue: orig ?? 'N/A',
+          newValue: curr,
+          isSingle: true
+        });
+      }
+    };
+
+    walk(content, originalContent);
+    return changes;
   };
-
-  walk(content, originalContent);
-  return changes;
-};
 
   // ===== NEW: OPEN PREVIEW MODAL =====
   // const handleSaveClick = () => {
@@ -504,28 +504,28 @@ const detectChanges = () => {
   // };
 
   const handleSaveClick = () => {
-  const changes = detectChanges();
+    const changes = detectChanges();
 
-  if (changes.length === 0) {
-    showToast({
-      type: 'info',
-      title: 'No Changes Detected',
-      message: 'Nothing has been modified. Make some changes first.',
-      duration: 3500
-    });
-    return;
-  }
-
-  setPreviewModal({
-    isOpen: true,
-    changes: changes.slice(0, 20),
-    totalChanges: changes.length,
-    onConfirm: () => {
-      setPreviewModal(prev => ({ ...prev, isOpen: false }));
-      performSave(changes);
+    if (changes.length === 0) {
+      showToast({
+        type: 'info',
+        title: 'No Changes Detected',
+        message: 'Nothing has been modified. Make some changes first.',
+        duration: 3500
+      });
+      return;
     }
-  });
-};
+
+    setPreviewModal({
+      isOpen: true,
+      changes: changes.slice(0, 20),
+      totalChanges: changes.length,
+      onConfirm: () => {
+        setPreviewModal(prev => ({ ...prev, isOpen: false }));
+        performSave(changes);
+      }
+    });
+  };
 
   // ===== NEW: PERFORM SAVE WITH PROGRESS =====
   const performSave = async (changes) => {
@@ -907,6 +907,24 @@ const detectChanges = () => {
     e.target.value = '';
   };
 
+  // const handleOrbitPhotoUpload = async (file, idx) => {
+  //   if (!file) return;
+  //   const url = await uploadToCloudinary(file, 'image');
+  //   if (url) {
+  //     setContent(prev => {
+  //       const updated = [...prev.orbitMoments];
+  //       updated[idx] = {
+  //         ...updated[idx],
+  //         url,
+  //         img: url,
+  //         image: url,
+  //         thumb: url
+  //       };
+  //       return { ...prev, orbitMoments: updated };
+  //     });
+  //   }
+  // };
+
   const handleOrbitPhotoUpload = async (file, idx) => {
     if (!file) return;
     const url = await uploadToCloudinary(file, 'image');
@@ -915,10 +933,10 @@ const detectChanges = () => {
         const updated = [...prev.orbitMoments];
         updated[idx] = {
           ...updated[idx],
-          url,
-          img: url,
-          image: url,
-          thumb: url
+          url: url,        // primary key
+          img: url,        // keep for safety
+          thumb: url       // keep for safety
+          // remove "image" if you want cleaner data
         };
         return { ...prev, orbitMoments: updated };
       });
