@@ -347,72 +347,185 @@ export default function AdminChange() {
   }, [navigate]);
 
   // ===== NEW: DETECT CHANGES FUNCTION =====
-  const detectChanges = () => {
-    const changes = [];
+  // const detectChanges = () => {
+  //   const changes = [];
 
-    const compareObjects = (obj1, obj2, path = '') => {
-      Object.keys(obj1).forEach(key => {
-        const newPath = path ? `${path}.${key}` : key;
+  //   const compareObjects = (obj1, obj2, path = '') => {
+  //     Object.keys(obj1).forEach(key => {
+  //       const newPath = path ? `${path}.${key}` : key;
 
-        if (Array.isArray(obj1[key]) && Array.isArray(obj2[key])) {
-          obj1[key].forEach((item, idx) => {
-            if (typeof item === 'object' && item !== null) {
-              Object.keys(item).forEach(itemKey => {
-                if (item[itemKey] !== obj2[key]?.[idx]?.[itemKey]) {
-                  changes.push({
-                    path: `${newPath}[${idx}].${itemKey}`,
-                    field: itemKey,
-                    oldValue: obj2[key]?.[idx]?.[itemKey] || 'N/A',
-                    newValue: item[itemKey],
-                    arrayIndex: idx,
-                    arrayName: key
-                  });
-                }
-              });
-            }
-          });
-        } else if (typeof obj1[key] === 'object' && obj1[key] !== null && !Array.isArray(obj1[key])) {
-          compareObjects(obj1[key], obj2[key] || {}, newPath);
-        } else if (obj1[key] !== obj2[key]) {
-          changes.push({
-            path: newPath,
-            field: key,
-            oldValue: obj2[key] || 'N/A',
-            newValue: obj1[key],
-            isSingle: true
-          });
-        }
-      });
-    };
+  //       if (Array.isArray(obj1[key]) && Array.isArray(obj2[key])) {
+  //         obj1[key].forEach((item, idx) => {
+  //           if (typeof item === 'object' && item !== null) {
+  //             Object.keys(item).forEach(itemKey => {
+  //               if (item[itemKey] !== obj2[key]?.[idx]?.[itemKey]) {
+  //                 changes.push({
+  //                   path: `${newPath}[${idx}].${itemKey}`,
+  //                   field: itemKey,
+  //                   oldValue: obj2[key]?.[idx]?.[itemKey] || 'N/A',
+  //                   newValue: item[itemKey],
+  //                   arrayIndex: idx,
+  //                   arrayName: key
+  //                 });
+  //               }
+  //             });
+  //           }
+  //         });
+  //       } else if (typeof obj1[key] === 'object' && obj1[key] !== null && !Array.isArray(obj1[key])) {
+  //         compareObjects(obj1[key], obj2[key] || {}, newPath);
+  //       } else if (obj1[key] !== obj2[key]) {
+  //         changes.push({
+  //           path: newPath,
+  //           field: key,
+  //           oldValue: obj2[key] || 'N/A',
+  //           newValue: obj1[key],
+  //           isSingle: true
+  //         });
+  //       }
+  //     });
+  //   };
 
-    compareObjects(content, originalContent);
-    return changes;
+  //   compareObjects(content, originalContent);
+  //   return changes;
+  // };
+
+  // ===== IMPROVED CHANGE DETECTION =====
+const detectChanges = () => {
+  const changes = [];
+
+  const deepEqual = (a, b) => {
+    if (a === b) return true;
+    if (a == null || b == null) return a === b;
+    if (typeof a !== typeof b) return false;
+
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) return false;
+      return a.every((item, i) => deepEqual(item, b[i]));
+    }
+
+    if (typeof a === 'object') {
+      const keysA = Object.keys(a);
+      const keysB = Object.keys(b);
+      if (keysA.length !== keysB.length) return false;
+      return keysA.every(key => deepEqual(a[key], b[key]));
+    }
+
+    return false;
   };
 
-  // ===== NEW: OPEN PREVIEW MODAL =====
-  const handleSaveClick = () => {
-    const changes = detectChanges();
+  const walk = (curr, orig, path = '') => {
+    if (Array.isArray(curr) && Array.isArray(orig)) {
+      const maxLen = Math.max(curr.length, orig.length);
+      for (let i = 0; i < maxLen; i++) {
+        const c = curr[i];
+        const o = orig[i];
+        if (!deepEqual(c, o)) {
+          if (typeof c === 'object' && c !== null) {
+            const allKeys = new Set([
+              ...Object.keys(c || {}),
+              ...Object.keys(o || {})
+            ]);
+            allKeys.forEach(key => {
+              if (!deepEqual(c?.[key], o?.[key])) {
+                changes.push({
+                  path: `${path}[${i}].${key}`,
+                  field: key,
+                  oldValue: o?.[key] ?? 'N/A',
+                  newValue: c?.[key] ?? 'N/A',
+                  arrayIndex: i,
+                  arrayName: path.split('.').pop() || path
+                });
+              }
+            });
+          } else {
+            changes.push({
+              path: `${path}[${i}]`,
+              field: path.split('.').pop() || 'item',
+              oldValue: o ?? 'N/A',
+              newValue: c ?? 'N/A',
+              arrayIndex: i
+            });
+          }
+        }
+      }
+      return;
+    }
 
-    if (changes.length === 0) {
-      showToast({
-        type: 'info',
-        title: 'No Changes Detected',
-        message: 'All content is already up to date.',
-        duration: 3500
+    if (typeof curr === 'object' && curr !== null && !Array.isArray(curr)) {
+      const allKeys = new Set([
+        ...Object.keys(curr),
+        ...Object.keys(orig || {})
+      ]);
+      allKeys.forEach(key => {
+        const newPath = path ? `${path}.${key}` : key;
+        walk(curr[key], (orig || {})[key], newPath);
       });
       return;
     }
 
-    setPreviewModal({
-      isOpen: true,
-      changes: changes.slice(0, 15), // Show first 15 changes
-      totalChanges: changes.length,
-      onConfirm: () => {
-        setPreviewModal(prev => ({ ...prev, isOpen: false }));
-        performSave(changes);
-      }
-    });
+    if (!deepEqual(curr, orig)) {
+      changes.push({
+        path,
+        field: path.split('.').pop() || path,
+        oldValue: orig ?? 'N/A',
+        newValue: curr,
+        isSingle: true
+      });
+    }
   };
+
+  walk(content, originalContent);
+  return changes;
+};
+
+  // ===== NEW: OPEN PREVIEW MODAL =====
+  // const handleSaveClick = () => {
+  //   const changes = detectChanges();
+
+  //   if (changes.length === 0) {
+  //     showToast({
+  //       type: 'info',
+  //       title: 'No Changes Detected',
+  //       message: 'All content is already up to date.',
+  //       duration: 3500
+  //     });
+  //     return;
+  //   }
+
+  //   setPreviewModal({
+  //     isOpen: true,
+  //     changes: changes.slice(0, 15), // Show first 15 changes
+  //     totalChanges: changes.length,
+  //     onConfirm: () => {
+  //       setPreviewModal(prev => ({ ...prev, isOpen: false }));
+  //       performSave(changes);
+  //     }
+  //   });
+  // };
+
+  const handleSaveClick = () => {
+  const changes = detectChanges();
+
+  if (changes.length === 0) {
+    showToast({
+      type: 'info',
+      title: 'No Changes Detected',
+      message: 'Nothing has been modified. Make some changes first.',
+      duration: 3500
+    });
+    return;
+  }
+
+  setPreviewModal({
+    isOpen: true,
+    changes: changes.slice(0, 20),
+    totalChanges: changes.length,
+    onConfirm: () => {
+      setPreviewModal(prev => ({ ...prev, isOpen: false }));
+      performSave(changes);
+    }
+  });
+};
 
   // ===== NEW: PERFORM SAVE WITH PROGRESS =====
   const performSave = async (changes) => {
@@ -466,7 +579,7 @@ export default function AdminChange() {
       await updateDelay(500);
 
       if (res.ok) {
-        setOriginalContent(content);
+        setOriginalContent(JSON.parse(JSON.stringify(content)));
         try {
           localStorage.setItem('site_content_cache', JSON.stringify(content));
           localStorage.setItem('pim_portfolio_cache', JSON.stringify({
